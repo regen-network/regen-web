@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import ReactHtmlParser from 'html-react-parser';
 import { makeStyles } from 'tss-react/mui';
 
+import { parseSafeHtml } from '../../utils/safeHtml';
 import { ExpandButton } from '../buttons/ExpandButton';
 import { Texts, truncate } from '../read-more/truncate';
 import { Body, Subtitle } from '../typography';
@@ -65,7 +65,7 @@ export default function Action({
       </Subtitle>
       <Body size="sm" mobileSize="sm">
         <>
-          {ReactHtmlParser(desc)}
+          {parseSafeHtml(desc)}
           {texts.rest.length !== 0 && (
             <ExpandButton
               size="small"

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import ReactHtmlParser from 'html-react-parser';
 
+import { parseSafeHtml } from '../../../../utils/safeHtml';
 import { cn } from '../../../../utils/styles/cn';
 import { AudioFileIcon } from '../../../icons/AudioFileIcon';
 import { OtherDocumentsIcon } from '../../../icons/OtherDocumentsIcon';
@@ -125,7 +125,9 @@ export const TextOrIconFilePreview = ({
             </pre>
           </div>
         ) : docx ? (
-          <div className={previewClassName}>{ReactHtmlParser(preview)}</div>
+          <div className={previewClassName}>
+            {parseSafeHtml(preview, { allowDocumentTags: true })}
+          </div>
         ) : (
           <OtherDocumentsIcon width={iconSize} height={iconSize} />
         )

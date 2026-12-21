@@ -3,7 +3,7 @@ import { CardContent, useTheme } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { Theme } from '../../theme/muiTheme';
-import { parseText } from '../../utils/textParser';
+import { parseSafeText } from '../../utils/safeHtml';
 import OutlinedButton from '../buttons/OutlinedButton';
 import { Body, Title } from '../typography';
 import MediaCard from './MediaCard/MediaCard';
@@ -52,10 +52,10 @@ const ImageActionCard: React.FC<React.PropsWithChildren<Props>> = props => {
       >
         <div>
           <Title as="div" variant="h5">
-            {parseText(props.title)}
+            {parseSafeText(props.title)}
           </Title>
           <Body as="div" sx={{ mt: 3 }}>
-            {parseText(props.description)}
+            {parseSafeText(props.description)}
           </Body>
         </div>
 

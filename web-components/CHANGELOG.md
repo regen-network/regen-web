@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.14.2](https://github.com/regen-network/regen-web/compare/v2.14.1...v2.14.2) (2026-12-21)
+
+### Bug Fixes
+
+- check links users write before rendering them ([#2849](https://github.com/regen-network/regen-web/issues/2849)) ([b3f9b85](https://github.com/regen-network/regen-web/commit/b3f9b85da0361a6d7351cf6e25063430a49805d0))
+- sanitize user-written HTML before rendering it ([#2848](https://github.com/regen-network/regen-web/issues/2848)) ([f38625c](https://github.com/regen-network/regen-web/commit/f38625c133ef81fd88bd8a5cc8f723166abee39c))
+
 # [2.14.0](https://github.com/regen-network/regen-web/compare/v2.13.1...v2.14.0) (2026-05-21)
 
 ### Bug Fixes

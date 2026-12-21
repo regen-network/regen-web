@@ -1,0 +1,206 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import parse, { DOMNode, domToReact } from 'html-react-parser';
+import { Module } from 'module';
+import { dirname, join } from 'path';
+
+import { isSafeHref, parseSafeHtml, safeHtmlOptions } from './safeHtml';
+
+// html-react-parser uses htmlparser2 on the server and the browser's own
+// parser in the browser (html-dom-parser's server and client builds). Run
+// every check on both. Those builds aren't in html-dom-parser's exports, so
+// load them from the copy html-react-parser uses.
+const require = Module.createRequire(import.meta.url);
+const htmlDomParserDir = dirname(
+  Module.createRequire(require.resolve('html-react-parser')).resolve(
+    'html-dom-parser',
+  ),
+);
+type HtmlToDOM = (html: string, options?: object) => DOMNode[];
+const serverHtmlToDOM: HtmlToDOM = require(join(
+  htmlDomParserDir,
+  'lib/server/html-to-dom.js',
+));
+const clientHtmlToDOM: HtmlToDOM = require(join(
+  htmlDomParserDir,
+  'lib/client/html-to-dom.js',
+));
+const domParserOptions = { lowerCaseAttributeNames: false };
+const parsers = {
+  htmlparser2: (html: string) =>
+    domToReact(serverHtmlToDOM(html, domParserOptions), safeHtmlOptions),
+  'browser DOMParser': (html: string) =>
+    domToReact(clientHtmlToDOM(html), safeHtmlOptions),
+};
+
+const toHtml = (node: ReturnType<typeof parseSafeHtml>) =>
+  renderToStaticMarkup(<>{node}</>);
+
+const ALLEGHENY_LINK =
+  '<a href="https://alleghenylandtrust.org/" target="_blank" rel="noopener noreferrer">Allegheny Land Trust</a>';
+
+const PAYLOADS = [
+  `<iframe srcdoc="<script>fetch('/marketplace/v1/graphql',{credentials:'include'})</script>"></iframe>`,
+  '<a href="javascript:alert(document.cookie)">click</a>',
+  '<a href="  JaVaScRiPt:alert(1)">click</a>',
+  '<a HREF="javascript:alert(1)">click</a>',
+  '<a href="&#106;avascript:alert(1)">click</a>',
+  '<a href="java&#x09;script:alert(1)">click</a>',
+  '<a href="data:text/html,<script>alert(1)</script>">click</a>',
+  '<a href="vbscript:msgbox(1)">click</a>',
+  '<script>alert(1)</script>',
+  '<script src="https://evil.example/x.js"></script>',
+  '<img src="x" onerror="alert(1)">',
+  '<svg onload="alert(1)"><a xlink:href="javascript:alert(1)"><text>x</text></a></svg>',
+  '<style>body { display: none }</style>',
+  '<object data="javascript:alert(1)"></object>',
+  '<embed src="javascript:alert(1)">',
+  '<form action="javascript:alert(1)"><input name="x"><button formaction="javascript:alert(1)">go</button></form>',
+  '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+  '<base href="javascript:alert(1)//">',
+  '<link rel="stylesheet" href="https://evil.example/x.css">',
+  '<p style="background:url(javascript:alert(1))" onclick="alert(1)">x</p>',
+  '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>',
+  '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>',
+  '<!--><script>alert(1)</script>-->',
+  '<textarea><script>alert(1)</script></textarea>',
+  '<a href="https://ok.example" onclick="alert(1)" style="x" rel="opener">ok</a>',
+];
+
+const FORBIDDEN =
+  /<(script|style|iframe|img|svg|object|embed|form|input|button|meta|base|link|math|textarea|noscript)\b|javascript:|vbscript:|data:|srcdoc|\son\w+=|style=/i;
+
+describe('isSafeHref', () => {
+  it.each([
+    'https://alleghenylandtrust.org/',
+    'http://example.org',
+    'HTTPS://EXAMPLE.ORG',
+    ' https://example.org ',
+    'mailto:info@regen.network',
+    'MAILTO:info@regen.network',
+  ])('accepts %s', href => expect(isSafeHref(href)).toBe(true));
+
+  it.each([
+    undefined,
+    '',
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'java\tscript:alert(1)',
+    '\u0001javascript:alert(1)',
+    'data:text/html,x',
+    'vbscript:x',
+    '/relative/path',
+    '//evil.example',
+    'https:evil.example',
+    'ftp://example.org',
+  ])('refuses %s', href => expect(isSafeHref(href)).toBe(false));
+});
+
+describe.each(Object.entries(parsers))('safe HTML with %s', (_, parseWith) => {
+  it.each(PAYLOADS)('renders nothing executable for %s', payload => {
+    const html = toHtml(parseWith(payload));
+    expect(html).not.toMatch(FORBIDDEN);
+    // Every link left has only a safe href, rel and target.
+    for (const [, attributes] of html.matchAll(/<a\b([^>]*)>/g)) {
+      expect(attributes).toMatch(/rel="noopener noreferrer"/);
+      expect(attributes.replace(/ (href|rel|target)="[^"]*"/g, '')).toBe('');
+      const href = attributes.match(/href="([^"]*)"/)?.[1];
+      if (href) expect(isSafeHref(href)).toBe(true);
+    }
+  });
+
+  it('keeps the C02-003 story link', () => {
+    expect(toHtml(parseWith(`Managed by ${ALLEGHENY_LINK}.`))).toBe(
+      `Managed by ${ALLEGHENY_LINK}.`,
+    );
+  });
+
+  it('keeps mailto links, sets rel and drops targets other than _blank', () => {
+    expect(
+      toHtml(
+        parseWith(
+          '<a href="mailto:info@example.org">mail</a> <a href="https://example.org" target="_top" rel="opener">site</a>',
+        ),
+      ),
+    ).toBe(
+      '<a href="mailto:info@example.org" rel="noopener noreferrer">mail</a> <a href="https://example.org" rel="noopener noreferrer">site</a>',
+    );
+  });
+
+  it('renders a link with an unsafe href without its href', () => {
+    expect(toHtml(parseWith('<a href="javascript:alert(1)">click</a>'))).toBe(
+      '<a rel="noopener noreferrer">click</a>',
+    );
+  });
+
+  it('keeps the allowed elements without their attributes', () => {
+    expect(
+      toHtml(
+        parseWith(
+          '<p class="x" id="y">Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i title="t">i</i><br>text</p>',
+        ),
+      ),
+    ).toBe(
+      '<p>Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i>i</i><br/>text</p>',
+    );
+  });
+
+  it('drops other elements but keeps their text', () => {
+    expect(
+      toHtml(
+        parseWith(
+          '<div>Hello <span style="color:red">world</span><button onclick="x()">!</button></div><h1>Title</h1>',
+        ),
+      ),
+    ).toBe('Hello world!Title');
+  });
+
+  it('drops script and style content', () => {
+    expect(
+      toHtml(parseWith('a<script>alert(1)</script>b<style>p{}</style>c')),
+    ).toBe('abc');
+  });
+
+  it.each([
+    'A story about <a href="https://alleghenylandtrust.',
+    'A story about <a href="javascript:alert(1)',
+    'A story about <a href="https://example.org" target="_bl',
+    'A story about <scr',
+    'A story about <script>alert(1)',
+    'A story about <iframe srcdoc="<script>alert(1)</script>',
+  ])('does not render a cut-off tag as markup: %s', truncated => {
+    const html = toHtml(parseWith(truncated));
+    expect(html).not.toMatch(FORBIDDEN);
+    expect(html).not.toMatch(/<a\b/);
+    expect(html.startsWith('A story about ')).toBe(true);
+  });
+
+  it('renders the rest of a cut-off link as text', () => {
+    // What follows "https://alleghenylandtrust." once the story is cut there.
+    expect(
+      toHtml(
+        parseWith(
+          'org/" target="_blank" rel="noopener noreferrer">Allegheny Land Trust</a> protects land.',
+        ),
+      ),
+    ).toBe(
+      'org/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Allegheny Land Trust protects land.',
+    );
+  });
+});
+
+describe('parseSafeHtml', () => {
+  it.each([
+    'A plain story.',
+    'A story. With several sentences! And questions?',
+    'Ampersands & quotes " and \' and <3 and a < b > c.',
+    'Encoded &amp; entities &lt;b&gt; stay text.',
+    '   leading and trailing spaces   ',
+    '',
+  ])('renders plain text as html-react-parser did: %s', text => {
+    expect(toHtml(parseSafeHtml(text))).toBe(toHtml(parse(text)));
+  });
+
+  it('renders the payloads safely', () => {
+    expect(toHtml(parseSafeHtml(PAYLOADS.join('\n')))).not.toMatch(FORBIDDEN);
+  });
+});

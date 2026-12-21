@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Box } from '@mui/material';
 import Fade from '@mui/material/Fade';
 import { Theme } from '@mui/material/styles';
-import ReactHtmlParser from 'html-react-parser';
 import { makeStyles } from 'tss-react/mui';
 
+import { parseSafeHtml } from '../../utils/safeHtml';
 import { ExpandButton } from '../buttons/ExpandButton';
 import { Body } from '../typography';
 import { TextSize } from '../typography/sizing';
@@ -95,7 +95,7 @@ const ReadMore: React.FC<React.PropsWithChildren<ReadMoreProps>> = ({
     <div className={cx(styles.root, classes?.root, className)}>
       <div className={cx(styles.textContainer, classes?.textContainer)}>
         <Body component={component} size={size} mobileSize={mobileSize}>
-          {ReactHtmlParser(texts.truncated)}
+          {parseSafeHtml(texts.truncated)}
           {texts.rest && !expanded && !sentenceBased && '...'}
           {texts.rest && !expanded && <Button />}
         </Body>
@@ -125,7 +125,7 @@ const ReadMore: React.FC<React.PropsWithChildren<ReadMoreProps>> = ({
                     <br />
                   </>
                 )}
-                {ReactHtmlParser(text)}
+                {parseSafeHtml(text)}
                 {rest && i === rest.length - 1 && expanded && <Button />}
                 {sentenceBased && rest && i !== rest.length - 1 && expanded && (
                   <>

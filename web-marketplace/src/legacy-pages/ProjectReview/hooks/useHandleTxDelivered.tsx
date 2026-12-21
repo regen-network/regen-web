@@ -12,6 +12,7 @@ import {
 
 import { Dao, useUpdateProjectByIdMutation } from 'generated/graphql';
 import { useLedger } from 'ledger';
+import { linkProjectOnChainId } from 'lib/db/api/projects';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { getProjectByIdKey } from 'lib/queries/react-query/registry-server/graphql/getProjectByIdQuery/getProjectByIdQuery.constants';
 import { getUnanchoredProjectMetadata } from 'lib/rdf';
@@ -107,13 +108,29 @@ export const useHandleTxDelivered = ({
           }
         }
 
-        // Update the project in the DB as published with on chain ID
+        // Link the project to its on-chain ID first: if this fails, the
+        // project stays an unpublished draft. Only regen-server can set it,
+        // after checking that the user is the on-chain project admin.
+        try {
+          await linkProjectOnChainId({
+            projectId,
+            onChainId: projectOnChainId,
+            reactQueryClient,
+          });
+        } catch (e) {
+          throw new Error(
+            _(
+              msg`Project ${projectOnChainId} was created on chain, but it could not be linked to its project page. Please try again later or contact support.`,
+            ),
+          );
+        }
+
+        // Then publish the project in the DB
         await updateProject({
           variables: {
             input: {
               id: projectId,
               projectPatch: {
-                onChainId: projectOnChainId,
                 published: true,
                 metadata: getUnanchoredProjectMetadata(
                   metadata,

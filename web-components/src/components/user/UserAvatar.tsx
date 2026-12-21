@@ -1,9 +1,10 @@
 import { Avatar, SxProps } from '@mui/material';
+import Image, { StaticImageData } from 'next/image';
 import { makeStyles } from 'tss-react/mui';
 
 import { Theme } from '../../theme/muiTheme';
+import { getSafeLinkHref } from '../../utils/safeHtml';
 import { cn } from '../../utils/styles/cn';
-import Image, { StaticImageData } from 'next/image';
 
 interface UserAvatarProps {
   alt?: string;
@@ -102,9 +103,11 @@ export default function UserAvatar({
       )}
     </Avatar>
   );
-  if (href) {
+  // href can be a website or metadata URL written by users.
+  const safeHref = getSafeLinkHref(href);
+  if (safeHref) {
     return (
-      <a href={href} rel="noopener noreferrer">
+      <a href={safeHref} rel="noopener noreferrer">
         {avatar}
       </a>
     );

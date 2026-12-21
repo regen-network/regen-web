@@ -7,6 +7,7 @@ import { Body, Label } from '../../../components/typography';
 import { Theme } from '../../../theme/muiTheme';
 import { LinkType } from '../../../types/shared/linkType';
 import { sxToArray } from '../../../utils/mui/sxToArray';
+import { getSafeLinkHref } from '../../../utils/safeHtml';
 import { CreditClassCardItemType } from './CreditClassCard.types';
 import { isLinkItem, isTextItem } from './CreditClassCard.utils';
 
@@ -47,7 +48,8 @@ export const CreditClassCardItem = ({
         ))}
         {isLinkItem(link) && (
           <Link
-            href={link?.href}
+            // link.href can come from metadata (schema:url).
+            href={getSafeLinkHref(link?.href)}
             target="_blank"
             onClick={e => e.stopPropagation()}
             sx={{ color: 'secondary.main', fontSize: 14, fontWeight: 700 }}

@@ -48,6 +48,29 @@ export function isSafeHref(href?: string): boolean {
   return !!href && SAFE_HREF.test(href.trim());
 }
 
+/**
+ * Returns the href as the browser will read it (spaces, including Unicode
+ * spaces, and control characters at the ends and tabs and newlines inside
+ * removed), if it's an http(s) or mailto URL or a path on this site. Paths
+ * starting with // or /\ are refused: browsers read them as links to another
+ * site.
+ * Use it for any href that users can write (metadata schema:url, profile
+ * website and social links...), so a javascript: URL can't get through.
+ * Anything that isn't a string gives no link: metadata can hold a URL as
+ * {"@type": "schema:URL", "@value": ...} when it hasn't been compacted.
+ */
+export function getSafeLinkHref(href?: string | null): string | undefined {
+  if (!href || typeof href !== 'string') return undefined;
+  const normalized = href
+    .replace(/[\t\n\r]/g, '')
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '')
+    // Unicode spaces (no-break space, BOM...), which browsers would keep and
+    // read as part of a relative URL.
+    .trim();
+  const isSitePath = /^\/(?![/\\])/.test(normalized);
+  return isSafeHref(normalized) || isSitePath ? normalized : undefined;
+}
+
 /** html-react-parser keeps the attribute names' case: `HREF` stays `HREF`. */
 function getAttribute(element: Element, name: string): string | undefined {
   const key = Object.keys(element.attribs).find(

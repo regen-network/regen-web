@@ -5,6 +5,7 @@ import { Body } from '../../../components/typography';
 import { Theme } from '../../../theme/muiTheme';
 import { LinkComponentType } from '../../../types/shared/linkComponentType';
 import { sxToArray } from '../../../utils/mui/sxToArray';
+import { getSafeLinkHref } from '../../../utils/safeHtml';
 import { ProfileVariantIconMapping } from './ProfileHeader.constants';
 import { ProfileInfos, ProfileVariant } from './ProfileHeader.types';
 
@@ -70,19 +71,25 @@ export const ProfileHeaderInfos = ({
         </Box>
       )}
       <Flex sx={{ alignItems: 'center' }}>
-        {socialsLinks?.map(({ href, icon }) => (
-          <LinkComponent
-            key={href}
-            href={href}
-            sx={{
-              color: 'secondary.dark',
-              '& .MuiSvgIcon-root': { fontSize: 40 },
-              ':not(:last-child)': { mr: 2 },
-            }}
-          >
-            {icon}
-          </LinkComponent>
-        ))}
+        {socialsLinks?.map(({ href, icon }) => {
+          // Website and social links are written by users.
+          const safeHref = getSafeLinkHref(href);
+          return (
+            safeHref && (
+              <LinkComponent
+                key={safeHref}
+                href={safeHref}
+                sx={{
+                  color: 'secondary.dark',
+                  '& .MuiSvgIcon-root': { fontSize: 40 },
+                  ':not(:last-child)': { mr: 2 },
+                }}
+              >
+                {icon}
+              </LinkComponent>
+            )
+          );
+        })}
       </Flex>
     </Flex>
   );

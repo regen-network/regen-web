@@ -4,6 +4,7 @@ import { Module } from 'module';
 import { dirname, join } from 'path';
 
 import {
+  getSafeLinkHref,
   isSafeHref,
   parseSafeHtml,
   parseSafeText,
@@ -239,5 +240,53 @@ describe('parseSafeHtml', () => {
 
   it('renders the payloads safely', () => {
     expect(toHtml(parseSafeHtml(PAYLOADS.join('\n')))).not.toMatch(FORBIDDEN);
+  });
+});
+
+describe('getSafeLinkHref', () => {
+  it.each([
+    [
+      'https://example.org/methodology.pdf',
+      'https://example.org/methodology.pdf',
+    ],
+    ['  http://example.org ', 'http://example.org'],
+    ['mailto:info@example.org', 'mailto:info@example.org'],
+    ['/project/C02-003', '/project/C02-003'],
+    ['/credit-classes/C02', '/credit-classes/C02'],
+    ['\n/profiles/regen1abc/portfolio\t', '/profiles/regen1abc/portfolio'],
+    ['\u00a0https://example.org', 'https://example.org'],
+    ['\ufeff/project/C02-003\u2028', '/project/C02-003'],
+  ])('keeps %j', (href, expected) => {
+    expect(getSafeLinkHref(href)).toBe(expected);
+  });
+
+  it.each([
+    undefined,
+    null,
+    '',
+    '   ',
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'java\tscript:alert(1)',
+    '\u0001javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox(1)',
+    '//evil.example',
+    '/\\evil.example',
+    '/\t/evil.example',
+    '\u00a0//evil.example',
+    '\\\\evil.example',
+    'evil.example',
+    'ftp://example.org',
+  ])('refuses %j', href => {
+    expect(getSafeLinkHref(href)).toBeUndefined();
+  });
+
+  it.each([
+    { '@type': 'schema:URL', '@value': 'https://example.org' },
+    ['https://example.org'],
+    42,
+  ])('gives no link for a value that is not a string: %j', href => {
+    expect(getSafeLinkHref(href as unknown as string)).toBeUndefined();
   });
 });

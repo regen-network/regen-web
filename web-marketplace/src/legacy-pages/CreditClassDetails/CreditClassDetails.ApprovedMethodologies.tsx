@@ -4,6 +4,7 @@ import { Trans } from '@lingui/react/macro';
 
 import { Flex } from 'web-components/src/components/box';
 import { Body, Label } from 'web-components/src/components/typography';
+import { getSafeLinkHref } from 'web-components/src/utils/safeHtml';
 
 import { ApprovedMethodologies } from 'lib/db/types/json-ld/methodology';
 
@@ -21,6 +22,8 @@ const ApprovedMethodologiesList: React.FC<
   if (!methodologyList) return null;
 
   const methodologies = methodologyList?.['schema:itemListElement'];
+  // Written in the credit class metadata.
+  const methodologyListUrl = getSafeLinkHref(methodologyList?.['schema:url']);
   const count = methodologies?.length;
 
   if (!count || count < 1) return null;
@@ -44,14 +47,14 @@ const ApprovedMethodologiesList: React.FC<
               </Body>
             );
           })}
-          {count > MAX_METHODOLOGIES_LINKS && methodologyList?.['schema:url'] && (
+          {count > MAX_METHODOLOGIES_LINKS && methodologyListUrl && (
             <Link
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 color: 'secondary.main',
               }}
-              href={methodologyList?.['schema:url']}
+              href={methodologyListUrl}
               target="_blank"
             >
               <Label sx={{ fontSize: [16], mt: 2 }}>

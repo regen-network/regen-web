@@ -39,37 +39,26 @@ export const ViewProfileButton = ({
   const navigate = useNavigate();
   const { wallet } = useWallet();
 
+  const baseProfileUrl = getProfileUrl(
+    activeAccount ?? { addr: wallet?.address },
+  );
+  if (!baseProfileUrl) {
+    return null;
+  }
+
   const handleViewProfile = () => {
-    const profileAccount =
-      activeAccount || (wallet?.address ? { addr: wallet.address } : null);
-
-    if (!profileAccount) {
-      return;
-    }
-
-    let profileUrl: string;
+    let profileUrl = baseProfileUrl;
 
     switch (section) {
       case 'credit-classes':
-        profileUrl = `${getProfileUrl(profileAccount)}/credit-classes`;
-        break;
       case 'projects':
-        profileUrl = `${getProfileUrl(profileAccount)}/projects`;
-        break;
       case 'credit-batches':
-        profileUrl = `${getProfileUrl(profileAccount)}/credit-batches`;
-        break;
       case 'portfolio':
-        profileUrl = `${getProfileUrl(profileAccount)}/portfolio`;
+      case 'members':
+        profileUrl = `${baseProfileUrl}/${section}`;
         break;
       case 'profile':
-        profileUrl = `${getProfileUrl(profileAccount)}/portfolio`;
-        break;
-      case 'members':
-        profileUrl = `${getProfileUrl(profileAccount)}/members`;
-        break;
-      default:
-        profileUrl = getProfileUrl(profileAccount);
+        profileUrl = `${baseProfileUrl}/portfolio`;
         break;
     }
 
@@ -79,10 +68,6 @@ export const ViewProfileButton = ({
       navigate(profileUrl);
     }
   };
-
-  if (!activeAccount && !wallet?.address) {
-    return null;
-  }
 
   if (section === 'projects' && !hasProjects) {
     return null;

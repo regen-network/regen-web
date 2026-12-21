@@ -5,6 +5,7 @@ import BridgeIcon from 'web-components/src/components/icons/BridgeIcon';
 import CreditsIcon from 'web-components/src/components/icons/CreditsIcon';
 import TwitterIcon from 'web-components/src/components/icons/social/TwitterIcon';
 import WebsiteLinkIcon from 'web-components/src/components/icons/social/WebsiteLinkIcon';
+import { isValidAddress } from 'web-components/src/components/inputs/validation';
 import { SocialLink } from 'web-components/src/components/organisms/ProfileHeader/ProfileHeader.types';
 import { IconTabProps } from 'web-components/src/components/tabs/IconTab';
 
@@ -88,12 +89,15 @@ export const getDefaultAvatar = (account?: Maybe<Pick<Account, 'type'>>) => {
 
   return defaultAvatar;
 };
-export const getProfileUrl = (account: {
+export const getProfileUrl = ({
+  addr,
+  id,
+}: {
   addr?: string | null;
   id?: string | null;
 }) => {
-  const identifier = account.addr || account.id;
-  return `/profiles/${identifier}`;
+  const identifier = addr && isValidAddress(addr, 'regen') ? addr : id;
+  return identifier ? `/profiles/${identifier}` : undefined;
 };
 
 type MetadataKey = 'banner' | 'website_link' | 'twitter_link';

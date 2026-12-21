@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { getDefaultAvatar } from 'legacy-pages/Dashboard/Dashboard.utils';
+import {
+  getDefaultAvatar,
+  getProfileUrl,
+} from 'legacy-pages/Dashboard/Dashboard.utils';
 
 import { CopyButton } from 'web-components/src/components/buttons/CopyButton';
 import BreadcrumbIcon from 'web-components/src/components/icons/BreadcrumbIcon';
@@ -22,7 +25,7 @@ type Props = DashboardNavHeaderData & {
   collapsed?: boolean;
   onViewProfileClick?: (href: string) => void;
   hasWalletAddress?: boolean;
-  wallet?: String;
+  wallet?: string;
   onCreateOrganization: () => void;
   unfinalizedOrgCreation?: boolean;
   unfinalizedOrgName?: string;
@@ -58,6 +61,8 @@ export const DashboardNavHeader = ({
 
   const short = address ? `${address.slice(0, 9)}…${address.slice(-6)}` : '';
   const copyAddress = address ?? '';
+  const profileUrl =
+    getProfileUrl({ addr: wallet }) ?? getProfileUrl({ addr: address, id });
 
   const canSwitch = accounts.length > 1;
 
@@ -114,24 +119,18 @@ export const DashboardNavHeader = ({
             )}
           </div>
 
-          <button
-            type="button"
-            className="mt-[4px] mb-[4px] flex items-center gap-[4px] text-[12px] bg-transparent border-none p-0 text-left cursor-pointer group hover:text-sc-text-paragraph"
-            onClick={() =>
-              onViewProfileClick?.(
-                '/profiles/' +
-                  (wallet ||
-                    (address && !address.includes('@') ? address : '') ||
-                    id ||
-                    ''),
-              )
-            }
-          >
-            <Subtitle className="underline text-[12px] text-bc-neutral-400 group-hover:text-sc-text-paragraph transition-colors">
-              <Trans>View public profile</Trans>
-              <SmallArrowIcon className="h-[8px] ml-3 transition-transform group-hover:translate-x-1" />
-            </Subtitle>
-          </button>
+          {profileUrl && (
+            <button
+              type="button"
+              className="mt-[4px] mb-[4px] flex items-center gap-[4px] text-[12px] bg-transparent border-none p-0 text-left cursor-pointer group hover:text-sc-text-paragraph"
+              onClick={() => onViewProfileClick?.(profileUrl)}
+            >
+              <Subtitle className="underline text-[12px] text-bc-neutral-400 group-hover:text-sc-text-paragraph transition-colors">
+                <Trans>View public profile</Trans>
+                <SmallArrowIcon className="h-[8px] ml-3 transition-transform group-hover:translate-x-1" />
+              </Subtitle>
+            </button>
+          )}
         </div>
       )}
 

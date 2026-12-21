@@ -2,7 +2,7 @@ import React from 'react';
 import { Box } from '@mui/material';
 
 import SmallArrowIcon from 'web-components/src/components/icons/SmallArrowIcon';
-import { isSafeHref, parseSafeHtml } from 'web-components/src/utils/safeHtml';
+import { isSafeHref, parseSafeText } from 'web-components/src/utils/safeHtml';
 
 import { Link } from './Link';
 
@@ -30,9 +30,6 @@ export function getSafeLinkHref(href?: string | null): string | undefined {
   return isSafeHref(normalized) || isSitePath ? normalized : undefined;
 }
 
-const parseLabel = (label: string | JSX.Element) =>
-  typeof label === 'string' ? parseSafeHtml(label) : label;
-
 /**
  * Renders a Link component with an arrow icon at the end.
  * If no href is provided, or if it isn't safe (see getSafeLinkHref), it just
@@ -56,14 +53,14 @@ const LinkWithArrow: React.FC<React.PropsWithChildren<LinkWithArrowProps>> = ({
           target={target || defaultTarget}
           rel="noreferrer"
         >
-          {parseLabel(label)}
+          {parseSafeText(label)}
           <SmallArrowIcon
             className="text-brand-400"
             sx={{ ml: 2, mb: 0.3, height: 9, width: 13 }}
           />
         </Link>
       ) : (
-        <Box className={className}>{parseLabel(label)}</Box>
+        <Box className={className}>{parseSafeText(label)}</Box>
       )}
     </>
   );

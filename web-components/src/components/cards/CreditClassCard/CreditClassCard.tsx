@@ -6,7 +6,7 @@ import InfoTooltipWithIcon from '../../../components/tooltip/InfoTooltipWithIcon
 import { Account } from '../../../components/user/UserInfoCard';
 import { Theme } from '../../../theme/muiTheme';
 import { LinkType } from '../../../types/shared/linkType';
-import { parseText } from '../../../utils/textParser';
+import { parseSafeText } from '../../../utils/safeHtml';
 import { OptimizeImageProps } from '../../image';
 import { Body, Subtitle, Title } from '../../typography';
 import { ProgramImageChildren } from '../ProjectCard/ProjectCard.ImageChildren';
@@ -108,7 +108,7 @@ const CreditClassCard = ({
             />
           </Subtitle>
           <Title variant="h5" mobileVariant="h6" as="div" sx={{ mb: 2 }}>
-            {parseText(title)}
+            {parseSafeText(title)}
           </Title>
           <Body
             component="div"
@@ -122,7 +122,7 @@ const CreditClassCard = ({
               overflow: 'hidden',
             }}
           >
-            {parseText(description)}
+            {parseSafeText(description)}
           </Body>
           <Flex flexDirection={{ xs: 'column', sm: 'row' }}>
             {generationMethods && (

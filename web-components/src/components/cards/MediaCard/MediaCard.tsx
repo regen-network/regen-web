@@ -5,7 +5,7 @@ import { Variant } from '@mui/material/styles/createTypography';
 import { makeStyles } from 'tss-react/mui';
 
 import type { Theme } from '../../../theme/muiTheme';
-import { parseText } from '../../../utils/textParser';
+import { parseSafeText } from '../../../utils/safeHtml';
 import { OptimizeImageProps } from '../../image';
 import { Title } from '../../typography';
 import Card from '../Card';
@@ -179,7 +179,7 @@ export default function MediaCard({
             },
           ]}
         >
-          {parseText(name)}
+          {parseSafeText(name)}
         </Title>
       )}
       {children}

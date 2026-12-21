@@ -3,7 +3,13 @@ import parse, { DOMNode, domToReact } from 'html-react-parser';
 import { Module } from 'module';
 import { dirname, join } from 'path';
 
-import { isSafeHref, parseSafeHtml, safeHtmlOptions } from './safeHtml';
+import {
+  isSafeHref,
+  parseSafeHtml,
+  parseSafeText,
+  safeDocumentHtmlOptions,
+  safeHtmlOptions,
+} from './safeHtml';
 
 // html-react-parser uses htmlparser2 on the server and the browser's own
 // parser in the browser (html-dom-parser's server and client builds). Run
@@ -26,10 +32,10 @@ const clientHtmlToDOM: HtmlToDOM = require(join(
 ));
 const domParserOptions = { lowerCaseAttributeNames: false };
 const parsers = {
-  htmlparser2: (html: string) =>
-    domToReact(serverHtmlToDOM(html, domParserOptions), safeHtmlOptions),
-  'browser DOMParser': (html: string) =>
-    domToReact(clientHtmlToDOM(html), safeHtmlOptions),
+  htmlparser2: (html: string, options = safeHtmlOptions) =>
+    domToReact(serverHtmlToDOM(html, domParserOptions), options),
+  'browser DOMParser': (html: string, options = safeHtmlOptions) =>
+    domToReact(clientHtmlToDOM(html), options),
 };
 
 const toHtml = (node: ReturnType<typeof parseSafeHtml>) =>
@@ -96,17 +102,25 @@ describe('isSafeHref', () => {
 });
 
 describe.each(Object.entries(parsers))('safe HTML with %s', (_, parseWith) => {
-  it.each(PAYLOADS)('renders nothing executable for %s', payload => {
-    const html = toHtml(parseWith(payload));
-    expect(html).not.toMatch(FORBIDDEN);
-    // Every link left has only a safe href, rel and target.
-    for (const [, attributes] of html.matchAll(/<a\b([^>]*)>/g)) {
-      expect(attributes).toMatch(/rel="noopener noreferrer"/);
-      expect(attributes.replace(/ (href|rel|target)="[^"]*"/g, '')).toBe('');
-      const href = attributes.match(/href="([^"]*)"/)?.[1];
-      if (href) expect(isSafeHref(href)).toBe(true);
-    }
-  });
+  it.each(
+    PAYLOADS.flatMap(payload => [
+      { payload, options: safeHtmlOptions, tags: 'text tags' },
+      { payload, options: safeDocumentHtmlOptions, tags: 'document tags' },
+    ]),
+  )(
+    'renders nothing executable for $payload ($tags)',
+    ({ payload, options }) => {
+      const html = toHtml(parseWith(payload, options));
+      expect(html).not.toMatch(FORBIDDEN);
+      // Every link left has only a safe href, rel and target.
+      for (const [, attributes] of html.matchAll(/<a\b([^>]*)>/g)) {
+        expect(attributes).toMatch(/rel="noopener noreferrer"/);
+        expect(attributes.replace(/ (href|rel|target)="[^"]*"/g, '')).toBe('');
+        const href = attributes.match(/href="([^"]*)"/)?.[1];
+        if (href) expect(isSafeHref(href)).toBe(true);
+      }
+    },
+  );
 
   it('keeps the C02-003 story link', () => {
     expect(toHtml(parseWith(`Managed by ${ALLEGHENY_LINK}.`))).toBe(
@@ -189,6 +203,29 @@ describe.each(Object.entries(parsers))('safe HTML with %s', (_, parseWith) => {
 });
 
 describe('parseSafeHtml', () => {
+  const documentHtml =
+    '<h2 id="x">Title</h2><ul class="l"><li>One</li></ul><table><tbody><tr><td rowspan="2">A</td></tr></tbody></table><sub>2</sub>';
+
+  it('drops document tags by default', () => {
+    expect(toHtml(parseSafeHtml(documentHtml))).toBe('TitleOneA2');
+  });
+
+  it('keeps document tags without attributes with allowDocumentTags', () => {
+    expect(
+      toHtml(parseSafeHtml(documentHtml, { allowDocumentTags: true })),
+    ).toBe(
+      '<h2>Title</h2><ul><li>One</li></ul><table><tbody><tr><td>A</td></tr></tbody></table><sub>2</sub>',
+    );
+  });
+
+  it('parseSafeText parses strings and returns elements as they are', () => {
+    const element = <span className="x">JSX</span>;
+    expect(parseSafeText(element)).toBe(element);
+    expect(
+      toHtml(parseSafeText('<b onclick="x()">Name</b><script>x()</script>')),
+    ).toBe('<b>Name</b>');
+  });
+
   it.each([
     'A plain story.',
     'A story. With several sentences! And questions?',

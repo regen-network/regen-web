@@ -10,11 +10,37 @@ import parse, {
  * Elements rendered as such. Every attribute is dropped, except `href` and
  * `target` on links.
  */
-const ALLOWED_TAGS = new Set(['a', 'p', 'br', 'strong', 'em', 'b', 'i']);
+const TEXT_TAGS = ['a', 'p', 'br', 'strong', 'em', 'b', 'i'];
+
+/**
+ * Elements also kept for documents (e.g. the HTML that mammoth makes from a
+ * .docx), without attributes.
+ */
+const DOCUMENT_TAGS = [
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'li',
+  'table',
+  'caption',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'sup',
+  'sub',
+];
 
 /**
  * Elements dropped together with their content. Any other element that isn't
- * in ALLOWED_TAGS is dropped too, but its text is kept.
+ * allowed is dropped too, but its text is kept.
  */
 const DROPPED_WITH_CONTENT = new Set(['script', 'style']);
 
@@ -37,54 +63,83 @@ function isElement(node: DOMNode): node is Element {
   return node.type === 'tag' || node.type === 'script' || node.type === 'style';
 }
 
+function createSafeHtmlOptions(
+  allowedTags: readonly string[],
+): HTMLReactParserOptions {
+  const allowed = new Set(allowedTags);
+  const options: HTMLReactParserOptions = {
+    replace(node) {
+      // Text is rendered by React, so it's escaped. Returning nothing keeps
+      // html-react-parser's own handling of it.
+      if (node.type === 'text') return undefined;
+      // Comments, doctypes, CDATA, processing instructions.
+      if (!isElement(node)) return <></>;
+
+      const name = node.name.toLowerCase();
+      if (DROPPED_WITH_CONTENT.has(name)) return <></>;
+
+      const children = node.children.length
+        ? domToReact(node.children as DOMNode[], options)
+        : undefined;
+
+      if (!allowed.has(name)) return <>{children}</>;
+
+      if (name === 'a') {
+        const href = getAttribute(node, 'href');
+        const target = getAttribute(node, 'target');
+        return (
+          <a
+            href={isSafeHref(href) ? href?.trim() : undefined}
+            target={
+              target?.trim().toLowerCase() === '_blank' ? '_blank' : undefined
+            }
+            rel="noopener noreferrer"
+          >
+            {children}
+          </a>
+        );
+      }
+
+      return React.createElement(name, null, children);
+    },
+  };
+  return options;
+}
+
 /**
  * html-react-parser options that sanitize the HTML: see parseSafeHtml.
  * Exported to use with domToReact on an already parsed DOM.
  */
-export const safeHtmlOptions: HTMLReactParserOptions = {
-  replace(node) {
-    // Text is rendered by React, so it's escaped. Returning nothing keeps
-    // html-react-parser's own handling of it.
-    if (node.type === 'text') return undefined;
-    // Comments, doctypes, CDATA, processing instructions.
-    if (!isElement(node)) return <></>;
-
-    const name = node.name.toLowerCase();
-    if (DROPPED_WITH_CONTENT.has(name)) return <></>;
-
-    const children = node.children.length
-      ? domToReact(node.children as DOMNode[], safeHtmlOptions)
-      : undefined;
-
-    if (!ALLOWED_TAGS.has(name)) return <>{children}</>;
-
-    if (name === 'a') {
-      const href = getAttribute(node, 'href');
-      const target = getAttribute(node, 'target');
-      return (
-        <a
-          href={isSafeHref(href) ? href?.trim() : undefined}
-          target={
-            target?.trim().toLowerCase() === '_blank' ? '_blank' : undefined
-          }
-          rel="noopener noreferrer"
-        >
-          {children}
-        </a>
-      );
-    }
-
-    return React.createElement(name, null, children);
-  },
-};
+export const safeHtmlOptions = createSafeHtmlOptions(TEXT_TAGS);
+export const safeDocumentHtmlOptions = createSafeHtmlOptions([
+  ...TEXT_TAGS,
+  ...DOCUMENT_TAGS,
+]);
 
 /**
  * Parses HTML written by users (project stories, descriptions...) into React
- * elements, keeping only a, p, br, strong, em, b and i.
+ * elements, keeping only a, p, br, strong, em, b and i (and with
+ * allowDocumentTags, headings, lists, tables, sup and sub).
  * Links keep only an http(s) or mailto href, and target="_blank".
  * script and style are dropped with their content; any other element is
  * dropped but its text is kept, as plain text.
  */
-export function parseSafeHtml(html: string): ReturnType<typeof domToReact> {
-  return parse(html, safeHtmlOptions);
+export function parseSafeHtml(
+  html: string,
+  { allowDocumentTags = false }: { allowDocumentTags?: boolean } = {},
+): ReturnType<typeof domToReact> {
+  return parse(
+    html,
+    allowDocumentTags ? safeDocumentHtmlOptions : safeHtmlOptions,
+  );
+}
+
+/**
+ * Same as parseText (utils/textParser), for text that users can write: a
+ * string is parsed with parseSafeHtml, an element is returned as is.
+ */
+export function parseSafeText(
+  content: string | JSX.Element,
+): ReturnType<typeof domToReact> | JSX.Element {
+  return typeof content === 'string' ? parseSafeHtml(content) : content;
 }

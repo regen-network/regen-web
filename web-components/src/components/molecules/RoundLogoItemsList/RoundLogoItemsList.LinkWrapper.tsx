@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Box } from '@mui/material';
 
 import { LinkType } from '../../../types/shared/linkType';
+import { getSafeLinkHref } from '../../../utils/safeHtml';
 
 type Props = {
   children: ReactNode;
@@ -9,14 +10,16 @@ type Props = {
 };
 
 export const LinkWrapper = ({ link, children }: Props) => {
-  const hasLink = link.href && link.href !== '';
+  // link.href can come from metadata written by users (schema:url).
+  const href = getSafeLinkHref(link.href);
+  const hasLink = !!href;
 
   return (
     <>
       {hasLink && (
         <Box
           component="a"
-          href={link.href}
+          href={href}
           target="_blank"
           rel="noreferrer"
           sx={{

@@ -4,6 +4,7 @@ import Grid, { GridDirection, GridProps } from '@mui/material/Grid';
 
 import { headerFontFamily, Theme } from '../../theme/muiTheme';
 import { formatDate } from '../../utils/format';
+import { getSafeLinkHref } from '../../utils/safeHtml';
 import { cn } from '../../utils/styles/cn';
 import { BlockContent, SanityBlockContent } from '../block-content';
 import { TextButton } from '../buttons/TextButton';
@@ -61,6 +62,8 @@ export default function UserInfo({
   const sizeVariant = getSizeVariant(size);
   const mobileSizeVariant = getSizeVariant(getMobileSize(size));
   const { name: userName, nameRaw } = user;
+  // user.link can be a website or metadata URL written by users.
+  const link = getSafeLinkHref(user.link);
   const name = nameRaw ? (
     isValidElement(nameRaw) ? (
       nameRaw
@@ -96,7 +99,7 @@ export default function UserInfo({
         <UserAvatar
           alt={userName}
           src={user.image}
-          href={user.link}
+          href={link}
           size={size}
           border={border}
         />
@@ -112,11 +115,8 @@ export default function UserInfo({
       >
         <Grid container alignItems="center">
           <Grid item>
-            {user.link ? (
-              <LinkComponent
-                className="text-grey-700 font-bold"
-                href={user.link}
-              >
+            {link ? (
+              <LinkComponent className="text-grey-700 font-bold" href={link}>
                 {name}
               </LinkComponent>
             ) : (

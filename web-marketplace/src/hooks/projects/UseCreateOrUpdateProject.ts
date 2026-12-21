@@ -4,7 +4,11 @@ import {
   NormalizedCacheObject,
   useApolloClient,
 } from '@apollo/client';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { useSetAtom } from 'jotai';
 import { useProjectEditContext } from 'legacy-pages/ProjectEdit';
 
 import {
@@ -12,7 +16,9 @@ import {
   useCreateProjectMutation,
   useUpdateProjectByIdMutation,
 } from 'generated/graphql';
+import { errorBannerTextAtom } from 'lib/atoms/error.atoms';
 import { useAuth } from 'lib/auth/auth';
+import { linkProjectOnChainId } from 'lib/db/api/projects';
 import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry-server/graphql/getAccountProjectsByIdQuery/getAccountProjectsByIdQuery.utils';
 import { getCreditClassByOnChainIdQuery } from 'lib/queries/react-query/registry-server/graphql/getCreditClassByOnChainIdQuery/getCreditClassByOnChainIdQuery';
 import { getUnanchoredProjectBaseMetadata } from 'lib/rdf';
@@ -23,13 +29,16 @@ type CreateOrUpdateProjectParams = {
 };
 
 export const useCreateOrUpdateProject = () => {
+  const { _ } = useLingui();
+  const setErrorBannerText = useSetAtom(errorBannerTextAtom);
   const graphqlClient =
     useApolloClient() as ApolloClient<NormalizedCacheObject>;
   const reactQueryClient = useQueryClient();
   const { isEdit, onChainProject } = useProjectEditContext();
   const [updateProject] = useUpdateProjectByIdMutation();
   const [createProject] = useCreateProjectMutation();
-  const { activeAccount } = useAuth();
+  // The session account: the database only accepts it as the new project's admin
+  const { activeAccountId } = useAuth();
   const { data: classData } = useQuery(
     getCreditClassByOnChainIdQuery({
       client: graphqlClient,
@@ -61,14 +70,15 @@ export const useCreateOrUpdateProject = () => {
             onChainProject.id,
           );
         }
+        // The new project is linked to the on-chain project by regen-server,
+        // which checks that the user is the on-chain project admin.
         const createRes = await createProject({
           variables: {
             input: {
               project: {
-                onChainId: onChainProject.id,
                 creditClassId:
                   classData?.data?.creditClassByOnChainId?.id || undefined,
-                adminAccountId: activeAccount?.id,
+                adminAccountId: activeAccountId,
                 ...projectPatch,
               },
             },
@@ -76,9 +86,27 @@ export const useCreateOrUpdateProject = () => {
         });
         const projectId = createRes?.data?.createProject?.project?.id;
         if (projectId) {
+          try {
+            await linkProjectOnChainId({
+              projectId,
+              onChainId: onChainProject.id,
+              reactQueryClient,
+            });
+          } catch (e) {
+            const error =
+              axios.isAxiosError(e) && e.response?.status === 403
+                ? _(
+                    msg`Only the admin of project ${onChainProject.id} on chain can create its project page.`,
+                  )
+                : _(
+                    msg`Project ${onChainProject.id} could not be linked to its project page. Please try again later or contact support.`,
+                  );
+            setErrorBannerText(error);
+            throw new Error(error);
+          }
           await reactQueryClient.invalidateQueries({
             queryKey: getAccountProjectsByIdQueryKey({
-              id: activeAccount?.id,
+              id: activeAccountId,
             }),
             refetchType: 'all',
           });
@@ -87,12 +115,14 @@ export const useCreateOrUpdateProject = () => {
       }
     },
     [
-      activeAccount?.id,
+      _,
+      activeAccountId,
       classData?.data?.creditClassByOnChainId?.id,
       createProject,
       isEdit,
       onChainProject,
       reactQueryClient,
+      setErrorBannerText,
       updateProject,
     ],
   );

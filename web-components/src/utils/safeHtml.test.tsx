@@ -281,4 +281,12 @@ describe('getSafeLinkHref', () => {
   ])('refuses %j', href => {
     expect(getSafeLinkHref(href)).toBeUndefined();
   });
+
+  it.each([
+    { '@type': 'schema:URL', '@value': 'https://example.org' },
+    ['https://example.org'],
+    42,
+  ])('gives no link for a value that is not a string: %j', href => {
+    expect(getSafeLinkHref(href as unknown as string)).toBeUndefined();
+  });
 });

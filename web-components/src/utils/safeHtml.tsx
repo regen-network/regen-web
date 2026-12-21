@@ -56,9 +56,11 @@ export function isSafeHref(href?: string): boolean {
  * site.
  * Use it for any href that users can write (metadata schema:url, profile
  * website and social links...), so a javascript: URL can't get through.
+ * Anything that isn't a string gives no link: metadata can hold a URL as
+ * {"@type": "schema:URL", "@value": ...} when it hasn't been compacted.
  */
 export function getSafeLinkHref(href?: string | null): string | undefined {
-  if (!href) return undefined;
+  if (!href || typeof href !== 'string') return undefined;
   const normalized = href
     .replace(/[\t\n\r]/g, '')
     .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '')

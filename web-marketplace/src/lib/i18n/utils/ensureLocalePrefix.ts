@@ -22,7 +22,9 @@ export function ensureLocalePrefix(href: string, locale: string): string {
 
   // Strip default locale prefix
   if (DEFAULT_PREFIX_RE.test(href)) {
-    href = href.replace(DEFAULT_PREFIX_RE, '/');
+    // Collapse the slashes and backslashes that follow: '/en//evil.example'
+    // must not become '//evil.example', which browsers read as another site.
+    href = href.replace(DEFAULT_PREFIX_RE, '/').replace(/^\/[/\\]+/, '/');
   }
 
   // Already locale prefixed

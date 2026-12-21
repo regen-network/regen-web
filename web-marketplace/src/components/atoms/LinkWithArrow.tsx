@@ -14,8 +14,9 @@ export interface LinkWithArrowProps {
 }
 
 /**
- * Returns the href as the browser will read it (spaces and control characters
- * at the ends and tabs and newlines inside removed), if it's an http(s) or
+ * Returns the href as the browser will read it (spaces, including Unicode
+ * spaces, and control characters at the ends and tabs and newlines inside
+ * removed), if it's an http(s) or
  * mailto URL or a path on this site. Paths starting with // or /\ are refused:
  * browsers read them as links to another site.
  * href and label can come from metadata written by users (schema:url and
@@ -25,7 +26,10 @@ export function getSafeLinkHref(href?: string | null): string | undefined {
   if (!href) return undefined;
   const normalized = href
     .replace(/[\t\n\r]/g, '')
-    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '');
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '')
+    // Unicode spaces (no-break space, BOM...), which browsers would keep and
+    // read as part of a relative URL.
+    .trim();
   const isSitePath = /^\/(?![/\\])/.test(normalized);
   return isSafeHref(normalized) || isSitePath ? normalized : undefined;
 }

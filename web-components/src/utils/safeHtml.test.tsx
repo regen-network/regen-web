@@ -150,11 +150,11 @@ describe.each(Object.entries(parsers))('safe HTML with %s', (_, parseWith) => {
     expect(
       toHtml(
         parseWith(
-          '<p class="x" id="y">Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i title="t">i</i><br>text</p>',
+          '<p class="x" id="y">Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i title="t">i</i><br>text, CO<sub class="x">2</sub> and m<sup>2</sup></p>',
         ),
       ),
     ).toBe(
-      '<p>Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i>i</i><br/>text</p>',
+      '<p>Some <strong>bold</strong>, <em>em</em>, <b>b</b> and <i>i</i><br/>text, CO<sub>2</sub> and m<sup>2</sup></p>',
     );
   });
 
@@ -207,7 +207,7 @@ describe('parseSafeHtml', () => {
     '<h2 id="x">Title</h2><ul class="l"><li>One</li></ul><table><tbody><tr><td rowspan="2">A</td></tr></tbody></table><sub>2</sub>';
 
   it('drops document tags by default', () => {
-    expect(toHtml(parseSafeHtml(documentHtml))).toBe('TitleOneA2');
+    expect(toHtml(parseSafeHtml(documentHtml))).toBe('TitleOneA<sub>2</sub>');
   });
 
   it('keeps document tags without attributes with allowDocumentTags', () => {

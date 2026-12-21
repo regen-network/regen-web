@@ -15,6 +15,8 @@ describe('getSafeLinkHref', () => {
     ['/project/C02-003', '/project/C02-003'],
     ['/credit-classes/C02', '/credit-classes/C02'],
     ['\n/profiles/regen1abc/portfolio\t', '/profiles/regen1abc/portfolio'],
+    ['\u00a0https://example.org', 'https://example.org'],
+    ['\ufeff/project/C02-003\u2028', '/project/C02-003'],
   ])('keeps %j', (href, expected) => {
     expect(getSafeLinkHref(href)).toBe(expected);
   });
@@ -33,6 +35,7 @@ describe('getSafeLinkHref', () => {
     '//evil.example',
     '/\\evil.example',
     '/\t/evil.example',
+    '\u00a0//evil.example',
     '\\\\evil.example',
     'evil.example',
     'ftp://example.org',

@@ -10,7 +10,7 @@ import parse, {
  * Elements rendered as such. Every attribute is dropped, except `href` and
  * `target` on links.
  */
-const TEXT_TAGS = ['a', 'p', 'br', 'strong', 'em', 'b', 'i'];
+const TEXT_TAGS = ['a', 'p', 'br', 'strong', 'em', 'b', 'i', 'sub', 'sup'];
 
 /**
  * Elements also kept for documents (e.g. the HTML that mammoth makes from a
@@ -34,8 +34,6 @@ const DOCUMENT_TAGS = [
   'tr',
   'th',
   'td',
-  'sup',
-  'sub',
 ];
 
 /**
@@ -118,8 +116,8 @@ export const safeDocumentHtmlOptions = createSafeHtmlOptions([
 
 /**
  * Parses HTML written by users (project stories, descriptions...) into React
- * elements, keeping only a, p, br, strong, em, b and i (and with
- * allowDocumentTags, headings, lists, tables, sup and sub).
+ * elements, keeping only a, p, br, strong, em, b, i, sub and sup (and with
+ * allowDocumentTags, headings, lists and tables).
  * Links keep only an http(s) or mailto href, and target="_blank".
  * script and style are dropped with their content; any other element is
  * dropped but its text is kept, as plain text.

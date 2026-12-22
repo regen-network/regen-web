@@ -49,7 +49,7 @@ export const DashboardNavigation = ({
   isOrganizationDashboard?: boolean;
   mobileMenuOpen?: boolean;
   hasWalletAddress?: boolean;
-  wallet?: String;
+  wallet?: string;
   hasOrders?: boolean;
   collapsed: boolean;
   hasProjects?: boolean;

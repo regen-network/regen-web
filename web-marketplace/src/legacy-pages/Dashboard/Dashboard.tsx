@@ -262,7 +262,7 @@ export const Dashboard = () => {
       if (!account) return null;
 
       return {
-        id: account.id ?? account.addr ?? personalResolvedAddress,
+        id: account.id,
         name: account.name || '',
         address: personalResolvedAddress,
         type: account.type === 'ORGANIZATION' ? ORG : USER,
@@ -569,14 +569,14 @@ export const Dashboard = () => {
     selectedAccount ??
     (activeAccount
       ? {
-          id: activeAccount.id ?? activeAccount.addr ?? personalResolvedAddress,
+          id: activeAccount.id,
           name: activeAccount.name || '',
           address: resolvedAddress || personalResolvedAddress,
           type: activeAccount.type === 'ORGANIZATION' ? ORG : USER,
           image: activeAccount.image ?? undefined,
         }
       : {
-          id: personalResolvedAddress,
+          id: activeAccountId,
           name: '',
           address: resolvedAddress || personalResolvedAddress,
           type: USER,

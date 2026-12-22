@@ -163,7 +163,7 @@ msgid "© 2024 Terrasos SAS | All rights reserved"
 msgstr ""
 
 #. placeholder {0}: count - MAX_METHODOLOGIES_LINKS
-#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:58
+#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:61
 msgid "+ {0} more"
 msgstr ""
 
@@ -430,7 +430,7 @@ msgstr ""
 
 #. placeholder {0}: selectedProjectsWithAddresses[idx].offChainId
 #. placeholder {1}: result.reason
-#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:255
+#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:270
 msgid "Adding member to project {0} failed: {1}"
 msgstr ""
 
@@ -685,7 +685,7 @@ msgstr ""
 msgid "Approve Keplr mobile app connection request on your mobile."
 msgstr ""
 
-#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:30
+#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:33
 msgid "approved methodologies"
 msgstr ""
 
@@ -796,7 +796,7 @@ msgid "basic info"
 msgstr ""
 
 #: src/legacy-pages/BasicInfo/BasicInfo.tsx:73
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:218
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:241
 msgid "Basic Info"
 msgstr ""
 
@@ -1246,7 +1246,6 @@ msgstr ""
 msgid "Choose organization"
 msgstr ""
 
-#: src/components/molecules/ProjectSelect.tsx:25
 #: src/features/ecocredit/CreateBatchBySteps/hooks/useUpdateProjectOptions.ts:14
 msgid "Choose Project"
 msgstr ""
@@ -1289,7 +1288,7 @@ msgstr ""
 
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.legacy.tsx:236
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.tsx:246
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:401
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:424
 msgid "close"
 msgstr ""
 
@@ -1997,7 +1996,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:159
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:155
 #: src/legacy-pages/Description/Description.tsx:48
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:246
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:269
 msgid "Description"
 msgstr ""
 
@@ -2338,7 +2337,7 @@ msgstr ""
 msgid "Error fetching price"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:184
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:207
 msgid "Error getting ISO string for jurisdiction. Please edit your location."
 msgstr ""
 
@@ -2425,7 +2424,7 @@ msgid "Failed to resend passcode"
 msgstr ""
 
 #. placeholder {0}: txResult ? `: ${txResult}` : ''
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:102
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:165
 msgid "Failed to update project admin on-chain{0}"
 msgstr ""
 
@@ -2850,7 +2849,7 @@ msgstr ""
 msgid "join the community"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:243
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:266
 msgid "Jurisdiction"
 msgstr ""
 
@@ -2969,7 +2968,7 @@ msgid "listen to podcast"
 msgstr ""
 
 #: src/components/organisms/MediaForm/MediaForm.constants.ts:24
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:303
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:326
 msgid "Loading video player..."
 msgstr ""
 
@@ -2983,7 +2982,7 @@ msgstr ""
 
 #: src/components/organisms/EditFileForm/EditFileForm.tsx:138
 #: src/legacy-pages/ProjectLocation/ProjectLocation.tsx:44
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:236
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:259
 #: src/lib/constants/shared.constants.tsx:54
 msgid "Location"
 msgstr ""
@@ -3169,7 +3168,7 @@ msgid "media"
 msgstr ""
 
 #: src/legacy-pages/Media/Media.tsx:76
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:261
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:284
 msgid "Media"
 msgstr ""
 
@@ -3206,7 +3205,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreditClassForm.tsx:106
 #: src/components/organisms/CreditClassForms/CreditClassReview.tsx:40
 #: src/legacy-pages/ProjectMetadata/ProjectMetadata.tsx:72
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:340
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:363
 msgid "Metadata"
 msgstr ""
 
@@ -3270,7 +3269,7 @@ msgstr ""
 msgid "Missing required parameters"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:65
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:128
 msgid "Missing wallet address or signing client to update project admin"
 msgstr ""
 
@@ -3308,7 +3307,7 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:133
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:138
 msgid "MsgCreateProject Error"
 msgstr ""
 
@@ -3343,7 +3342,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:119
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:131
 #: src/legacy-pages/CreateOrganization/CreateOrganization.constants.ts:31
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:223
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:246
 msgid "Name"
 msgstr ""
 
@@ -3384,7 +3383,7 @@ msgstr ""
 msgid "New post"
 msgstr ""
 
-#: src/legacy-pages/ProjectEdit/hooks/useProjectEditSubmit.tsx:150
+#: src/legacy-pages/ProjectEdit/hooks/useProjectEditSubmit.tsx:153
 msgid "new project admin"
 msgstr ""
 
@@ -3525,8 +3524,13 @@ msgstr ""
 msgid "Offset generation method"
 msgstr ""
 
-#: src/legacy-pages/ProjectEdit/hooks/useProjectEditSubmit.tsx:157
+#: src/legacy-pages/ProjectEdit/hooks/useProjectEditSubmit.tsx:160
 msgid "old project admin"
+msgstr ""
+
+#. placeholder {0}: onChainProject.id
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:129
+msgid "Only the admin of project {0} on chain can create its project page."
 msgstr ""
 
 #: src/components/organisms/PostForm/PostForm.tsx:444
@@ -4089,7 +4093,6 @@ msgid "project"
 msgstr ""
 
 #: src/components/molecules/BatchInfoGrid.tsx:39
-#: src/components/molecules/ProjectSelect.tsx:84
 #: src/components/organisms/BasketEcocreditsTable/BasketEcocreditsTable.tsx:78
 #: src/components/organisms/EcocreditsTable.tsx:88
 #: src/components/organisms/RetirementCertificatesTable/RetirementCertificatesTable.headers.tsx:18
@@ -4104,8 +4107,17 @@ msgstr ""
 msgid "PROJECT"
 msgstr ""
 
+#. placeholder {0}: onChainProject.id
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:132
+msgid "Project {0} could not be linked to its project page. Please try again later or contact support."
+msgstr ""
+
 #: src/components/organisms/ProjectTopSection/ProjectTopSection.tsx:175
 msgid "Project {onChainProjectId}"
+msgstr ""
+
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:78
+msgid "Project {projectOnChainId} was created on chain, but it could not be linked to its project page. Please try again later or contact support."
 msgstr ""
 
 #: src/legacy-pages/CreditClassDetails/CreditClassDetails.AdditionalInfo.tsx:86
@@ -4145,7 +4157,7 @@ msgid "project developer"
 msgstr ""
 
 #: src/components/organisms/RolesForm/RolesForm.tsx:218
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:329
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:352
 msgid "Project Developer"
 msgstr ""
 
@@ -4603,7 +4615,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreateCreditClassForm.tsx:36
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:66
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:67
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:214
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:237
 msgid "Review"
 msgstr ""
 
@@ -4624,7 +4636,7 @@ msgstr ""
 msgid "roles"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:323
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:346
 #: src/legacy-pages/Roles/Roles.tsx:90
 msgid "Roles"
 msgstr ""
@@ -4668,7 +4680,7 @@ msgstr ""
 msgid "Save draft & exit"
 msgstr ""
 
-#: src/components/organisms/PaymentInfoForm/PaymentInfoForm.CardInfo.tsx:68
+#: src/components/organisms/PaymentInfoForm/PaymentInfoForm.CardInfo.tsx:76
 msgid "Save my credit card info for next time"
 msgstr ""
 
@@ -4898,7 +4910,7 @@ msgstr ""
 msgid "Signing failed"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:226
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:249
 msgid "Size"
 msgstr ""
 
@@ -5441,7 +5453,7 @@ msgstr ""
 msgid "Threat Category of Ecosystem"
 msgstr ""
 
-#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:188
+#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:203
 msgid "Timed out waiting for project DAOs to be indexed."
 msgstr ""
 
@@ -5658,13 +5670,13 @@ msgstr ""
 
 #. placeholder {0}: selectedCardSellOrders[idx].id
 #. placeholder {1}: result.reason
-#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:294
+#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:309
 msgid "Updating Card Order {0} failed: {1}"
 msgstr ""
 
 #. placeholder {0}: selectedProjectsWithAddresses[idx].offChainId
 #. placeholder {1}: result.reason
-#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:213
+#: src/legacy-pages/CreateOrganization/hooks/useMigrateProjects/useMigrateProjects.ts:228
 msgid "Updating Offchain Project {0} failed: {1}"
 msgstr ""
 
@@ -6217,7 +6229,7 @@ msgstr ""
 msgid "You do not have permission to manage sell orders."
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:76
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:139
 msgid "You do not have permission to update projects"
 msgstr ""
 

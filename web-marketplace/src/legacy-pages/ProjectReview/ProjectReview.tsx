@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import ReactPlayer from 'react-player';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -36,6 +36,7 @@ import {
   SEE_MORE,
   TX_ERROR_MODAL_TITLE,
 } from 'lib/constants/shared.constants';
+import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
 import { getDaoByAddressWithAssignmentsQuery } from 'lib/queries/react-query/registry-server/graphql/getDaoByAddressWithAssignmentsQuery/getDaoByAddressWithAssignmentsQuery';
@@ -114,6 +115,10 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
 
   const [txModalTitle, setTxModalTitle] = useState<string | undefined>();
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  // Linking and publishing a project already created on chain (no transaction)
+  const [isFinishing, setIsFinishing] = useState(false);
+  // Also set before the next render, so a double click sends one request
+  const finishingRef = useRef(false);
   const [bannerError, setBannerError] = useState('');
 
   const closeSubmitModal = (): void => setIsSubmitModalOpen(false);
@@ -137,7 +142,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   const metadata = project?.metadata as ProjectMetadataLD;
   const jurisdiction = useGetJurisdiction({ metadata });
 
-  const handleTxDelivered = useHandleTxDelivered({
+  const { handleTxDelivered, linkAndPublish } = useHandleTxDelivered({
     setDeliverTxResponse,
     organizationRole,
     organizationDao,
@@ -178,6 +183,24 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   const isImage = storyMedia?.['@type'] === 'schema:ImageObject';
 
   const submit = async (): Promise<void> => {
+    // The on-chain project was created by an earlier try, but linking or
+    // publishing failed: finish that instead of creating another one.
+    const unlinkedOnChainId = projectId && getUnlinkedOnChainProject(projectId);
+    if (unlinkedOnChainId) {
+      if (finishingRef.current) return;
+      finishingRef.current = true;
+      setIsFinishing(true);
+      setBannerError('');
+      try {
+        await linkAndPublish(unlinkedOnChainId);
+      } catch (e) {
+        setBannerError(e instanceof Error ? e.message : String(e));
+      } finally {
+        finishingRef.current = false;
+        setIsFinishing(false);
+      }
+      return;
+    }
     if (!jurisdiction) {
       setBannerError(
         _(
@@ -376,7 +399,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
             ? navigate(`${editPath}/metadata`)
             : navigate(`${editPath}/media`)
         }
-        isSubmitting={isSubmitModalOpen}
+        isSubmitting={isSubmitModalOpen || isFinishing}
         saveAndExit={saveAndExit}
       />
       <ProcessingModal

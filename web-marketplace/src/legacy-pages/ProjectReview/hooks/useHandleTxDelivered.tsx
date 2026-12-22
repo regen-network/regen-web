@@ -12,6 +12,11 @@ import {
 
 import { Dao, useUpdateProjectByIdMutation } from 'generated/graphql';
 import { useLedger } from 'ledger';
+import {
+  clearUnlinkedOnChainProject,
+  setUnlinkedOnChainProject,
+} from 'lib/db/api/pendingProjectLinks';
+import { linkProjectOnChainId } from 'lib/db/api/projects';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { getProjectByIdKey } from 'lib/queries/react-query/registry-server/graphql/getProjectByIdQuery/getProjectByIdQuery.constants';
 import { getUnanchoredProjectMetadata } from 'lib/rdf';
@@ -49,6 +54,64 @@ export const useHandleTxDelivered = ({
   const navigate = useNavigate();
   const { signAndBroadcast } = useMsgClient();
   const reactQueryClient = useQueryClient();
+
+  /**
+   * Links the project to its on-chain project, then publishes it. Publishing
+   * again after a failure calls this directly, without creating another
+   * on-chain project.
+   */
+  const linkAndPublish = useCallback(
+    async (projectOnChainId: string): Promise<void> => {
+      if (!projectId) return;
+      // Link the project to its on-chain ID first: if this fails, the
+      // project stays an unpublished draft. Only regen-server can set it,
+      // after checking that the user is the on-chain project admin.
+      try {
+        await linkProjectOnChainId({
+          projectId,
+          onChainId: projectOnChainId,
+          reactQueryClient,
+        });
+      } catch (e) {
+        throw new Error(
+          _(
+            msg`Project ${projectOnChainId} was created on chain, but it could not be linked to its project page. Please try again later or contact support.`,
+          ),
+        );
+      }
+
+      // Then publish the project in the DB
+      await updateProject({
+        variables: {
+          input: {
+            id: projectId,
+            projectPatch: {
+              published: true,
+              metadata: getUnanchoredProjectMetadata(
+                metadata,
+                projectOnChainId,
+              ),
+            },
+          },
+        },
+      });
+      clearUnlinkedOnChainProject(projectId);
+      await reactQueryClient.invalidateQueries({
+        queryKey: getProjectByIdKey(projectId),
+      });
+
+      navigate(`${editPath}/finished`);
+    },
+    [
+      projectId,
+      reactQueryClient,
+      updateProject,
+      metadata,
+      navigate,
+      editPath,
+      _,
+    ],
+  );
 
   const handleTxDelivered = useCallback(
     async (_deliverTxResponse: DeliverTxResponse): Promise<void> => {
@@ -107,27 +170,9 @@ export const useHandleTxDelivered = ({
           }
         }
 
-        // Update the project in the DB as published with on chain ID
-        await updateProject({
-          variables: {
-            input: {
-              id: projectId,
-              projectPatch: {
-                onChainId: projectOnChainId,
-                published: true,
-                metadata: getUnanchoredProjectMetadata(
-                  metadata,
-                  projectOnChainId,
-                ),
-              },
-            },
-          },
-        });
-        await reactQueryClient.invalidateQueries({
-          queryKey: getProjectByIdKey(projectId),
-        });
-
-        navigate(`${editPath}/finished`);
+        // From here on, publishing again only links and publishes
+        setUnlinkedOnChainProject(projectId, projectOnChainId);
+        await linkAndPublish(projectOnChainId);
       }
     },
     [
@@ -136,11 +181,7 @@ export const useHandleTxDelivered = ({
       organizationDao,
       projectAdminDaoAddress,
       organizationRole,
-      updateProject,
-      reactQueryClient,
-      navigate,
-      editPath,
-      metadata,
+      linkAndPublish,
       _,
       signingCosmWasmClient,
       setDeliverTxResponse,
@@ -148,5 +189,5 @@ export const useHandleTxDelivered = ({
     ],
   );
 
-  return handleTxDelivered;
+  return { handleTxDelivered, linkAndPublish };
 };

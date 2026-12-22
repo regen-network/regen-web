@@ -796,7 +796,7 @@ msgid "basic info"
 msgstr ""
 
 #: src/legacy-pages/BasicInfo/BasicInfo.tsx:73
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:230
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:241
 msgid "Basic Info"
 msgstr ""
 
@@ -1288,7 +1288,7 @@ msgstr ""
 
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.legacy.tsx:236
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.tsx:246
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:413
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:424
 msgid "close"
 msgstr ""
 
@@ -1996,7 +1996,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:159
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:155
 #: src/legacy-pages/Description/Description.tsx:48
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:258
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:269
 msgid "Description"
 msgstr ""
 
@@ -2337,7 +2337,7 @@ msgstr ""
 msgid "Error fetching price"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:196
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:207
 msgid "Error getting ISO string for jurisdiction. Please edit your location."
 msgstr ""
 
@@ -2849,7 +2849,7 @@ msgstr ""
 msgid "join the community"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:255
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:266
 msgid "Jurisdiction"
 msgstr ""
 
@@ -2968,7 +2968,7 @@ msgid "listen to podcast"
 msgstr ""
 
 #: src/components/organisms/MediaForm/MediaForm.constants.ts:24
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:315
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:326
 msgid "Loading video player..."
 msgstr ""
 
@@ -2982,7 +2982,7 @@ msgstr ""
 
 #: src/components/organisms/EditFileForm/EditFileForm.tsx:138
 #: src/legacy-pages/ProjectLocation/ProjectLocation.tsx:44
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:248
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:259
 #: src/lib/constants/shared.constants.tsx:54
 msgid "Location"
 msgstr ""
@@ -3168,7 +3168,7 @@ msgid "media"
 msgstr ""
 
 #: src/legacy-pages/Media/Media.tsx:76
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:273
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:284
 msgid "Media"
 msgstr ""
 
@@ -3205,7 +3205,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreditClassForm.tsx:106
 #: src/components/organisms/CreditClassForms/CreditClassReview.tsx:40
 #: src/legacy-pages/ProjectMetadata/ProjectMetadata.tsx:72
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:352
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:363
 msgid "Metadata"
 msgstr ""
 
@@ -3307,7 +3307,7 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:134
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:138
 msgid "MsgCreateProject Error"
 msgstr ""
 
@@ -3342,7 +3342,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:119
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:131
 #: src/legacy-pages/CreateOrganization/CreateOrganization.constants.ts:31
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:235
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:246
 msgid "Name"
 msgstr ""
 
@@ -4157,7 +4157,7 @@ msgid "project developer"
 msgstr ""
 
 #: src/components/organisms/RolesForm/RolesForm.tsx:218
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:341
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:352
 msgid "Project Developer"
 msgstr ""
 
@@ -4615,7 +4615,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreateCreditClassForm.tsx:36
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:66
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:67
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:226
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:237
 msgid "Review"
 msgstr ""
 
@@ -4636,7 +4636,7 @@ msgstr ""
 msgid "roles"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:335
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:346
 #: src/legacy-pages/Roles/Roles.tsx:90
 msgid "Roles"
 msgstr ""
@@ -4910,7 +4910,7 @@ msgstr ""
 msgid "Signing failed"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:238
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:249
 msgid "Size"
 msgstr ""
 

@@ -18,6 +18,11 @@ import {
 import { errorBannerTextAtom } from 'lib/atoms/error.atoms';
 import { useAuth } from 'lib/auth/auth';
 import {
+  clearUnlinkedProjectPage,
+  getUnlinkedProjectPage,
+  setUnlinkedProjectPage,
+} from 'lib/db/api/pendingProjectLinks';
+import {
   linkProjectOnChainId,
   LinkProjectOnChainIdError,
 } from 'lib/db/api/projects';
@@ -73,20 +78,43 @@ export const useCreateOrUpdateProject = () => {
           );
         }
         // The new project is linked to the on-chain project by regen-server,
-        // which checks that the user is the on-chain project admin.
-        const createRes = await createProject({
-          variables: {
-            input: {
-              project: {
-                creditClassId:
-                  classData?.data?.creditClassByOnChainId?.id || undefined,
-                adminAccountId: activeAccountId,
-                ...projectPatch,
+        // which checks that the user is the on-chain project admin. If an
+        // earlier try created the project but couldn't link it, that project
+        // is saved and linked instead of creating another one.
+        let projectId = activeAccountId
+          ? getUnlinkedProjectPage(activeAccountId, onChainProject.id)
+          : undefined;
+        if (projectId && activeAccountId) {
+          try {
+            await updateProject({
+              variables: { input: { id: projectId, projectPatch } },
+            });
+          } catch (e) {
+            // e.g. linked or changed meanwhile: the next try starts over
+            clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
+            throw e;
+          }
+        } else {
+          const createRes = await createProject({
+            variables: {
+              input: {
+                project: {
+                  creditClassId:
+                    classData?.data?.creditClassByOnChainId?.id || undefined,
+                  adminAccountId: activeAccountId,
+                  ...projectPatch,
+                },
               },
             },
-          },
-        });
-        const projectId = createRes?.data?.createProject?.project?.id;
+          });
+          projectId = createRes?.data?.createProject?.project?.id;
+          if (projectId && activeAccountId)
+            setUnlinkedProjectPage(
+              activeAccountId,
+              onChainProject.id,
+              projectId,
+            );
+        }
         if (projectId) {
           try {
             await linkProjectOnChainId({
@@ -106,6 +134,8 @@ export const useCreateOrUpdateProject = () => {
             setErrorBannerText(error);
             throw new Error(error);
           }
+          if (activeAccountId)
+            clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
           await reactQueryClient.invalidateQueries({
             queryKey: getAccountProjectsByIdQueryKey({
               id: activeAccountId,

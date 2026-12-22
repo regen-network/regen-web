@@ -36,6 +36,7 @@ import {
   SEE_MORE,
   TX_ERROR_MODAL_TITLE,
 } from 'lib/constants/shared.constants';
+import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
 import { getDaoByAddressWithAssignmentsQuery } from 'lib/queries/react-query/registry-server/graphql/getDaoByAddressWithAssignmentsQuery/getDaoByAddressWithAssignmentsQuery';
@@ -137,7 +138,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   const metadata = project?.metadata as ProjectMetadataLD;
   const jurisdiction = useGetJurisdiction({ metadata });
 
-  const handleTxDelivered = useHandleTxDelivered({
+  const { handleTxDelivered, linkAndPublish } = useHandleTxDelivered({
     setDeliverTxResponse,
     organizationRole,
     organizationDao,
@@ -178,6 +179,17 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   const isImage = storyMedia?.['@type'] === 'schema:ImageObject';
 
   const submit = async (): Promise<void> => {
+    // The on-chain project was created by an earlier try, but linking or
+    // publishing failed: finish that instead of creating another one.
+    const unlinkedOnChainId = projectId && getUnlinkedOnChainProject(projectId);
+    if (unlinkedOnChainId) {
+      try {
+        await linkAndPublish(unlinkedOnChainId);
+      } catch (e) {
+        setBannerError(e instanceof Error ? e.message : String(e));
+      }
+      return;
+    }
     if (!jurisdiction) {
       setBannerError(
         _(

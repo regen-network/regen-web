@@ -169,7 +169,7 @@ msgid "© 2024 Terrasos SAS | All rights reserved"
 msgstr "© 2024 Terrasos SAS | Todos los derechos reservados"
 
 #. placeholder {0}: count - MAX_METHODOLOGIES_LINKS
-#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:58
+#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:61
 msgid "+ {0} more"
 msgstr "+ {0} más"
 
@@ -691,7 +691,7 @@ msgstr "aplicar filtros"
 msgid "Approve Keplr mobile app connection request on your mobile."
 msgstr "Apruebe la solicitud de conexión de la aplicación móvil Keplr en su móvil."
 
-#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:30
+#: src/legacy-pages/CreditClassDetails/CreditClassDetails.ApprovedMethodologies.tsx:33
 msgid "approved methodologies"
 msgstr "metodologías aprobadas"
 
@@ -802,7 +802,7 @@ msgid "basic info"
 msgstr "Información básica"
 
 #: src/legacy-pages/BasicInfo/BasicInfo.tsx:73
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:218
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:230
 msgid "Basic Info"
 msgstr "Información básica"
 
@@ -1294,7 +1294,7 @@ msgstr "Haga clic para abrir Keplr Mobile"
 
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.legacy.tsx:236
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.tsx:246
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:401
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:413
 msgid "close"
 msgstr "cerca"
 
@@ -2002,7 +2002,7 @@ msgstr "descripción"
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:159
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:155
 #: src/legacy-pages/Description/Description.tsx:48
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:246
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:258
 msgid "Description"
 msgstr "Descripción"
 
@@ -2343,7 +2343,7 @@ msgstr "Equivalente a"
 msgid "Error fetching price"
 msgstr "Error al obtener el precio"
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:184
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:196
 msgid "Error getting ISO string for jurisdiction. Please edit your location."
 msgstr "Error al obtener la cadena ISO para la jurisdicción. Edite su ubicación."
 
@@ -2432,7 +2432,7 @@ msgid "Failed to resend passcode"
 msgstr "No se pudo reenviar la contraseña"
 
 #. placeholder {0}: txResult ? `: ${txResult}` : ''
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:103
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:165
 msgid "Failed to update project admin on-chain{0}"
 msgstr "No se pudo actualizar el administrador del proyecto en la cadena{0}"
 
@@ -2857,7 +2857,7 @@ msgstr "Emisores"
 msgid "join the community"
 msgstr "Únete a la comunidad"
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:243
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:255
 msgid "Jurisdiction"
 msgstr "Jurisdicción"
 
@@ -2976,7 +2976,7 @@ msgid "listen to podcast"
 msgstr "escuchar podcast"
 
 #: src/components/organisms/MediaForm/MediaForm.constants.ts:24
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:303
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:315
 msgid "Loading video player..."
 msgstr "Cargando reproductor de vídeo..."
 
@@ -2990,7 +2990,7 @@ msgstr "ubicación"
 
 #: src/components/organisms/EditFileForm/EditFileForm.tsx:138
 #: src/legacy-pages/ProjectLocation/ProjectLocation.tsx:44
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:236
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:248
 #: src/lib/constants/shared.constants.tsx:54
 msgid "Location"
 msgstr "Ubicación"
@@ -3176,7 +3176,7 @@ msgid "media"
 msgstr "medios de comunicación"
 
 #: src/legacy-pages/Media/Media.tsx:76
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:261
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:273
 msgid "Media"
 msgstr "Medios de comunicación"
 
@@ -3213,7 +3213,7 @@ msgstr "metadatos"
 #: src/components/organisms/CreditClassForms/CreditClassForm.tsx:106
 #: src/components/organisms/CreditClassForms/CreditClassReview.tsx:40
 #: src/legacy-pages/ProjectMetadata/ProjectMetadata.tsx:72
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:340
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:352
 msgid "Metadata"
 msgstr "Metadatos"
 
@@ -3277,7 +3277,7 @@ msgstr "parámetros requeridos faltantes"
 msgid "Missing required parameters"
 msgstr "Faltan parámetros obligatorios"
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:66
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:128
 msgid "Missing wallet address or signing client to update project admin"
 msgstr "Falta la dirección de la billetera o el cliente firmante para actualizar el administrador del proyecto"
 
@@ -3315,7 +3315,7 @@ msgstr "Bajar"
 msgid "Move up"
 msgstr "Subir"
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:133
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:134
 msgid "MsgCreateProject Error"
 msgstr "Error de MsgCreateProject"
 
@@ -3350,7 +3350,7 @@ msgstr "Debe tener destinatarios"
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:119
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:131
 #: src/legacy-pages/CreateOrganization/CreateOrganization.constants.ts:31
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:223
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:235
 msgid "Name"
 msgstr "Nombre"
 
@@ -3537,7 +3537,7 @@ msgid "old project admin"
 msgstr "antiguo administrador del proyecto"
 
 #. placeholder {0}: onChainProject.id
-#: src/hooks/projects/UseCreateOrUpdateProject.ts:99
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:129
 msgid "Only the admin of project {0} on chain can create its project page."
 msgstr "Solo el administrador del proyecto {0} en la cadena de bloques puede crear su página de proyecto."
 
@@ -4116,7 +4116,7 @@ msgid "PROJECT"
 msgstr "PROYECTO"
 
 #. placeholder {0}: onChainProject.id
-#: src/hooks/projects/UseCreateOrUpdateProject.ts:102
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:132
 msgid "Project {0} could not be linked to its project page. Please try again later or contact support."
 msgstr "No se pudo vincular el proyecto {0} a su página de proyecto. Inténtelo de nuevo más tarde o contacte con soporte."
 
@@ -4124,7 +4124,7 @@ msgstr "No se pudo vincular el proyecto {0} a su página de proyecto. Inténtelo
 msgid "Project {onChainProjectId}"
 msgstr "Proyecto {onChainProjectId}"
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:123
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:78
 msgid "Project {projectOnChainId} was created on chain, but it could not be linked to its project page. Please try again later or contact support."
 msgstr "El proyecto {projectOnChainId} se creó en la cadena de bloques, pero no se pudo vincular a su página de proyecto. Inténtelo de nuevo más tarde o contacte con soporte."
 
@@ -4165,7 +4165,7 @@ msgid "project developer"
 msgstr "Desarrollador de proyectos"
 
 #: src/components/organisms/RolesForm/RolesForm.tsx:218
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:329
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:341
 msgid "Project Developer"
 msgstr "Desarrollador de proyectos"
 
@@ -4623,7 +4623,7 @@ msgstr "Rever"
 #: src/components/organisms/CreditClassForms/CreateCreditClassForm.tsx:36
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:66
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:67
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:214
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:226
 msgid "Review"
 msgstr "Revisar"
 
@@ -4644,7 +4644,7 @@ msgstr "ROLE"
 msgid "roles"
 msgstr "roles"
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:323
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:335
 #: src/legacy-pages/Roles/Roles.tsx:90
 msgid "Roles"
 msgstr "Roles"
@@ -4918,7 +4918,7 @@ msgstr "Significativo"
 msgid "Signing failed"
 msgstr "La firma falló"
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:226
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:238
 msgid "Size"
 msgstr "Tamaño"
 
@@ -6237,7 +6237,7 @@ msgstr "No tienes permiso para gestionar créditos."
 msgid "You do not have permission to manage sell orders."
 msgstr "No tienes permiso para gestionar órdenes de venta."
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:77
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:139
 msgid "You do not have permission to update projects"
 msgstr "No tienes permiso para actualizar proyectos"
 

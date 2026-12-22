@@ -7,7 +7,6 @@ import {
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { useSetAtom } from 'jotai';
 import { useProjectEditContext } from 'legacy-pages/ProjectEdit';
 
@@ -18,7 +17,10 @@ import {
 } from 'generated/graphql';
 import { errorBannerTextAtom } from 'lib/atoms/error.atoms';
 import { useAuth } from 'lib/auth/auth';
-import { linkProjectOnChainId } from 'lib/db/api/projects';
+import {
+  linkProjectOnChainId,
+  LinkProjectOnChainIdError,
+} from 'lib/db/api/projects';
 import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry-server/graphql/getAccountProjectsByIdQuery/getAccountProjectsByIdQuery.utils';
 import { getCreditClassByOnChainIdQuery } from 'lib/queries/react-query/registry-server/graphql/getCreditClassByOnChainIdQuery/getCreditClassByOnChainIdQuery';
 import { getUnanchoredProjectBaseMetadata } from 'lib/rdf';
@@ -94,7 +96,7 @@ export const useCreateOrUpdateProject = () => {
             });
           } catch (e) {
             const error =
-              axios.isAxiosError(e) && e.response?.status === 403
+              e instanceof LinkProjectOnChainIdError && e.status === 403
                 ? _(
                     msg`Only the admin of project ${onChainProject.id} on chain can create its project page.`,
                   )

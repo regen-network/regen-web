@@ -1,5 +1,4 @@
 import type { QueryClient as ReactQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 
 import { apiUri } from 'lib/apiUri';
 import { CSRF_ERROR } from 'lib/errors/apiErrors';
@@ -10,6 +9,14 @@ import { getCsrfTokenQuery } from 'lib/queries/react-query/registry-server/getCs
 // doesn't exist yet.
 const NOT_FOUND_RETRIES = 4;
 const NOT_FOUND_RETRY_DELAY_MS = 2000;
+
+/** regen-server refused the link: status and error word of its answer */
+export class LinkProjectOnChainIdError extends Error {
+  constructor(public status: number, public error?: string) {
+    super(`linking the project failed (${status}${error ? ` ${error}` : ''})`);
+    this.name = 'LinkProjectOnChainIdError';
+  }
+}
 
 type LinkProjectOnChainIdParams = {
   projectId: string;
@@ -33,12 +40,22 @@ export async function linkProjectOnChainId({
   const url = `${apiUri}/marketplace/v1/projects/${encodeURIComponent(
     projectId,
   )}/on-chain-id`;
-  const postLink = (csrfToken: string | undefined) =>
-    axios.post(
-      url,
-      { onChainId },
-      { withCredentials: true, headers: { 'X-CSRF-TOKEN': csrfToken } },
-    );
+  const postLink = async (csrfToken: string | undefined) => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: new Headers({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken ?? '',
+      }),
+      credentials: 'include',
+      body: JSON.stringify({ onChainId }),
+    });
+    if (response.ok) return;
+    // Some answers aren't JSON, e.g. from the rate limit
+    const body = await response.json().catch(() => undefined);
+    throw new LinkProjectOnChainIdError(response.status, body?.error);
+  };
 
   let csrfToken = await reactQueryClient.fetchQuery(getCsrfTokenQuery({}));
   let csrfRetried = false;
@@ -48,20 +65,15 @@ export async function linkProjectOnChainId({
       await postLink(csrfToken);
       return;
     } catch (err) {
-      if (!axios.isAxiosError(err)) throw err;
-      const status = err.response?.status;
-      if (
-        !csrfRetried &&
-        status === 403 &&
-        err.response?.data?.error === CSRF_ERROR
-      ) {
+      if (!(err instanceof LinkProjectOnChainIdError)) throw err;
+      if (!csrfRetried && err.status === 403 && err.error === CSRF_ERROR) {
         csrfRetried = true;
         csrfToken = await reactQueryClient.fetchQuery(
           getCsrfTokenQuery({ staleTime: 0 }),
         );
         continue;
       }
-      if (status === 404 && notFoundRetries < NOT_FOUND_RETRIES) {
+      if (err.status === 404 && notFoundRetries < NOT_FOUND_RETRIES) {
         notFoundRetries += 1;
         await new Promise(resolve => setTimeout(resolve, retryDelayMs));
         continue;

@@ -12,12 +12,15 @@ import {
 
 import { Dao, useUpdateProjectByIdMutation } from 'generated/graphql';
 import { useLedger } from 'ledger';
+import { useAuth } from 'lib/auth/auth';
 import {
   clearUnlinkedOnChainProject,
   setUnlinkedOnChainProject,
 } from 'lib/db/api/pendingProjectLinks';
 import { linkProjectOnChainId } from 'lib/db/api/projects';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
+import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
+import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry-server/graphql/getAccountProjectsByIdQuery/getAccountProjectsByIdQuery.utils';
 import { getProjectByIdKey } from 'lib/queries/react-query/registry-server/graphql/getProjectByIdQuery/getProjectByIdQuery.constants';
 import { getUnanchoredProjectMetadata } from 'lib/rdf';
 import { useWallet } from 'lib/wallet/wallet';
@@ -54,6 +57,7 @@ export const useHandleTxDelivered = ({
   const navigate = useNavigate();
   const { signAndBroadcast } = useMsgClient();
   const reactQueryClient = useQueryClient();
+  const { activeAccountId } = useAuth();
 
   /**
    * Links the project to its on-chain project, then publishes it. Publishing
@@ -96,15 +100,25 @@ export const useHandleTxDelivered = ({
         },
       });
       clearUnlinkedOnChainProject(projectId);
-      await reactQueryClient.invalidateQueries({
-        queryKey: getProjectByIdKey(projectId),
-      });
+      // The project and the lists that show it, also after a retry
+      await Promise.all([
+        reactQueryClient.invalidateQueries({
+          queryKey: getProjectByIdKey(projectId),
+        }),
+        reactQueryClient.invalidateQueries({
+          queryKey: getAccountProjectsByIdQueryKey({ id: activeAccountId }),
+        }),
+        reactQueryClient.invalidateQueries({
+          queryKey: [PROJECTS_QUERY_KEY],
+        }),
+      ]);
 
       navigate(`${editPath}/finished`);
     },
     [
       projectId,
       reactQueryClient,
+      activeAccountId,
       updateProject,
       metadata,
       navigate,

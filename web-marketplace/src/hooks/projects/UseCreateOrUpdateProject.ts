@@ -30,6 +30,12 @@ import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry
 import { getCreditClassByOnChainIdQuery } from 'lib/queries/react-query/registry-server/graphql/getCreditClassByOnChainIdQuery/getCreditClassByOnChainIdQuery';
 import { getUnanchoredProjectBaseMetadata } from 'lib/rdf';
 
+// What the GraphQL API answers when a project row doesn't exist or the user
+// can't update it
+const isPageGone = (e: unknown): boolean =>
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  e instanceof Error && e.message.includes('No values were updated');
+
 type CreateOrUpdateProjectParams = {
   offChainProjectId?: string;
   projectPatch: ProjectPatch;
@@ -64,7 +70,14 @@ export const useCreateOrUpdateProject = () => {
           variables: {
             input: {
               id: offChainProjectId,
-              projectPatch,
+              // The page of an on-chain project is public: saving it from its
+              // edit page also publishes it. This finishes a page whose
+              // publish failed after it was linked, and pages created for
+              // projects made outside the marketplace (e.g. CLI).
+              projectPatch:
+                isEdit && onChainProject
+                  ? { ...projectPatch, published: true }
+                  : projectPatch,
             },
           },
         });
@@ -90,8 +103,11 @@ export const useCreateOrUpdateProject = () => {
               variables: { input: { id: projectId, projectPatch } },
             });
           } catch (e) {
-            // e.g. linked or changed meanwhile: the next try starts over
-            clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
+            // Start over only if the page is gone or the user can no longer
+            // edit it. After any other error (e.g. offline), the next try
+            // saves this page again rather than creating a second one.
+            if (isPageGone(e))
+              clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
             throw e;
           }
         } else {

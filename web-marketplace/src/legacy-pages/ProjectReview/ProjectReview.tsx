@@ -23,6 +23,7 @@ import { ItemDisplay } from 'web-components/src/components/cards/ReviewCard/Revi
 import { Photo } from 'web-components/src/components/cards/ReviewCard/ReviewCard.Photo';
 import { ProcessingModal } from 'web-components/src/components/modal/ProcessingModal';
 import { TxErrorModal } from 'web-components/src/components/modal/TxErrorModal';
+import { Body } from 'web-components/src/components/typography';
 
 import { selectedLanguageAtom } from 'lib/atoms/languageSwitcher.atoms';
 import { useAuth } from 'lib/auth/auth';
@@ -182,10 +183,18 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   const isVideo = storyMedia?.['@type'] === 'schema:VideoObject';
   const isImage = storyMedia?.['@type'] === 'schema:ImageObject';
 
+  // The on-chain project was created by an earlier try, but linking or
+  // publishing failed. The page has its on-chain ID if only publishing failed
+  // (seen from any browser); this browser also remembers it if linking failed.
+  const unlinkedOnChainId =
+    projectId && (project?.onChainId || getUnlinkedOnChainProject(projectId));
+  // Publishing again doesn't send a transaction, so the fields stored on chain
+  // can't change until the project is published (then from its edit page).
+  const editOnChainFields = (step: string) =>
+    unlinkedOnChainId ? undefined : () => navigate(`${editPath}/${step}`);
+
   const submit = async (): Promise<void> => {
-    // The on-chain project was created by an earlier try, but linking or
-    // publishing failed: finish that instead of creating another one.
-    const unlinkedOnChainId = projectId && getUnlinkedOnChainProject(projectId);
+    // Finish the earlier try instead of creating another on-chain project
     if (unlinkedOnChainId) {
       if (finishingRef.current) return;
       finishingRef.current = true;
@@ -237,9 +246,18 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
       title={_(msg`Review`)}
       loading={isLoading}
     >
+      {unlinkedOnChainId && (
+        <Body size="md" sx={{ mt: [8, 10] }}>
+          <Trans>
+            Project {unlinkedOnChainId} was already created on chain. Publish to
+            finish. Its name, size, location, roles and metadata can be changed
+            from its edit page once it is published.
+          </Trans>
+        </Body>
+      )}
       <ReviewCard
         title={_(msg`Basic Info`)}
-        onEditClick={() => navigate(`${editPath}/basic-info`)}
+        onEditClick={editOnChainFields('basic-info')}
         editText={_(EDIT_TEXT)}
         sx={{ mt: [8, 10] }}
       >
@@ -258,7 +276,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
       <ReviewCard
         title={_(msg`Location`)}
         editText={_(EDIT_TEXT)}
-        onEditClick={() => navigate(`${editPath}/location`)}
+        onEditClick={editOnChainFields('location')}
       >
         <ItemDisplay>
           {metadata?.['schema:location']?.['place_name']}
@@ -345,7 +363,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
       <ReviewCard
         title={_(msg`Roles`)}
         editText={_(EDIT_TEXT)}
-        onEditClick={() => navigate(`${editPath}/roles`)}
+        onEditClick={editOnChainFields('roles')}
       >
         {metadata?.['regen:projectDeveloper'] && (
           <>
@@ -362,7 +380,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
         <ReviewCard
           title={_(msg`Metadata`)}
           editText={_(EDIT_TEXT)}
-          onEditClick={() => navigate(`${editPath}/metadata`)}
+          onEditClick={editOnChainFields('metadata')}
         >
           {isVCS ? (
             <VCSMetadata metadata={metadata} />
@@ -395,7 +413,7 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
         saveText="publish"
         onSave={submit}
         onPrev={() =>
-          creditClassId
+          creditClassId && !unlinkedOnChainId
             ? navigate(`${editPath}/metadata`)
             : navigate(`${editPath}/media`)
         }

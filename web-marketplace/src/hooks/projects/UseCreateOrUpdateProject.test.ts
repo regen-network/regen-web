@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   linkProjectOnChainId: vi.fn(),
   setErrorBannerText: vi.fn(),
   invalidateQueries: vi.fn(),
+  isEdit: true,
 }));
 
 vi.mock('@apollo/client', async importOriginal => ({
@@ -37,10 +38,10 @@ vi.mock('jotai', async importOriginal => ({
   useSetAtom: () => mocks.setErrorBannerText,
 }));
 vi.mock('legacy-pages/ProjectEdit', () => ({
-  useProjectEditContext: () => ({
-    isEdit: true,
-    onChainProject: { id: 'C01-001', classId: 'C01' },
-  }),
+  useProjectEditContext: () =>
+    mocks.isEdit
+      ? { isEdit: true, onChainProject: { id: 'C01-001', classId: 'C01' } }
+      : { isEdit: false },
 }));
 vi.mock('generated/graphql', () => ({
   useCreateProjectMutation: () => [mocks.createProject],
@@ -126,6 +127,20 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
     await expect(savePage()).rejects.toThrow(/Only the admin of project/);
   });
 
+  it('keeps the page it created when saving it again fails for another reason', async () => {
+    mocks.linkProjectOnChainId.mockRejectedValueOnce(
+      new LinkProjectOnChainIdError(500, 'server_error'),
+    );
+    await expect(savePage()).rejects.toThrow();
+    mocks.updateProject.mockRejectedValueOnce(new Error('Failed to fetch'));
+    await expect(savePage()).rejects.toThrow('Failed to fetch');
+    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBe('project-1');
+
+    mocks.linkProjectOnChainId.mockResolvedValue(undefined);
+    await expect(savePage()).resolves.toBe('project-1');
+    expect(mocks.createProject).toHaveBeenCalledTimes(1);
+  });
+
   it('starts over when the page it created can no longer be saved', async () => {
     mocks.linkProjectOnChainId.mockRejectedValueOnce(
       new LinkProjectOnChainIdError(500, 'server_error'),
@@ -140,5 +155,46 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
     mocks.linkProjectOnChainId.mockResolvedValue(undefined);
     await expect(savePage()).resolves.toBe('project-1');
     expect(mocks.createProject).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('useCreateOrUpdateProject, for an existing page', () => {
+  const save = () =>
+    renderHook(() =>
+      useCreateOrUpdateProject(),
+    ).result.current.createOrUpdateProject({
+      offChainProjectId: 'project-1',
+      projectPatch: { slug: 'my-project' },
+    });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.updateProject.mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    mocks.isEdit = true;
+  });
+
+  it('publishes the page of an on-chain project when saving it from its edit page', async () => {
+    await save();
+    expect(mocks.updateProject).toHaveBeenCalledWith({
+      variables: {
+        input: {
+          id: 'project-1',
+          projectPatch: { slug: 'my-project', published: true },
+        },
+      },
+    });
+  });
+
+  it('leaves a draft unpublished while it is being created', async () => {
+    mocks.isEdit = false;
+    await save();
+    expect(mocks.updateProject).toHaveBeenCalledWith({
+      variables: {
+        input: { id: 'project-1', projectPatch: { slug: 'my-project' } },
+      },
+    });
   });
 });

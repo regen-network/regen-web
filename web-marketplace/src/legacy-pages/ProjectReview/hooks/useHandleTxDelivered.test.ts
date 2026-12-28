@@ -3,6 +3,8 @@ import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
+import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
+import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry-server/graphql/getAccountProjectsByIdQuery/getAccountProjectsByIdQuery.utils';
 
 import { useHandleTxDelivered } from './useHandleTxDelivered';
 
@@ -34,6 +36,9 @@ vi.mock('generated/graphql', () => ({
   useUpdateProjectByIdMutation: () => [mocks.updateProject],
 }));
 vi.mock('ledger', () => ({ useLedger: () => ({}) }));
+vi.mock('lib/auth/auth', () => ({
+  useAuth: () => ({ activeAccountId: 'account-1' }),
+}));
 vi.mock('lib/wallet/wallet', () => ({ useWallet: () => ({}) }));
 vi.mock('hooks', () => ({ useMsgClient: () => ({}) }));
 vi.mock('hooks/useProjectOrgDao', () => ({ useProjectOrgDao: vi.fn() }));
@@ -108,6 +113,13 @@ describe('useHandleTxDelivered', () => {
     expect(mocks.updateProject).toHaveBeenCalledTimes(1);
     expect(mocks.navigate).toHaveBeenCalledTimes(1);
     expect(getUnlinkedOnChainProject(PROJECT_ID)).toBeUndefined();
+    // The dashboard and project lists show the published project
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: getAccountProjectsByIdQueryKey({ id: 'account-1' }),
+    });
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: [PROJECTS_QUERY_KEY],
+    });
   });
 
   it('keeps the on-chain project when publishing fails after the link', async () => {

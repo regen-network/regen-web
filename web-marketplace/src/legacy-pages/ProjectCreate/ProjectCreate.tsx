@@ -6,6 +6,7 @@ import {
   useState,
 } from 'react';
 import {
+  Navigate,
   Outlet,
   useLocation,
   useOutletContext,
@@ -24,6 +25,7 @@ import CloseIcon from 'web-components/src/components/icons/CloseIcon';
 
 import { selectedLanguageAtom } from 'lib/atoms/languageSwitcher.atoms';
 import { useAuth } from 'lib/auth/auth';
+import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { getProjectByIdQuery } from 'lib/queries/react-query/registry-server/graphql/getProjectByIdQuery/getProjectByIdQuery';
 
 import { FormRef } from 'components/molecules/Form/Form';
@@ -31,6 +33,7 @@ import { useDaoOrganizations } from 'hooks/useDaoOrganizations';
 import { useProjectOrgDao } from 'hooks/useProjectOrgDao';
 
 import { projectsDraftState, ProjectsDraftStatus } from './ProjectCreate.store';
+import { isOnChainCreationStep } from './ProjectCreate.utils';
 
 type ContextType = {
   deliverTxResponse?: DeliverTxResponse;
@@ -136,6 +139,17 @@ export const ProjectCreate = (): JSX.Element => {
     }),
   );
   const offChainProject = projectByOffChainIdRes?.data?.projectById;
+  // Once the on-chain project exists, publishing again sends no transaction,
+  // so the steps that change on-chain fields lead back to the review page.
+  const hasOnChainProject =
+    !!offChainProject?.onChainId ||
+    (!!projectId &&
+      projectId !== DRAFT_ID &&
+      !!getUnlinkedOnChainProject(projectId));
+  const isOnChainStep = isOnChainCreationStep({
+    pathname: location.pathname,
+    projectId,
+  });
   const projectOrgDao = useProjectOrgDao({
     projectOrgId:
       offChainProject?.organizationProjectByProjectId?.organizationId,
@@ -194,25 +208,29 @@ export const ProjectCreate = (): JSX.Element => {
         >
           <CloseIcon className="w-24 h-24 text-bc-neutral-600" />
         </button>
-        <Outlet
-          context={{
-            deliverTxResponse,
-            setDeliverTxResponse,
-            creditClassId,
-            setCreditClassId,
-            creditClassOnChainId,
-            setCreditClassOnChainId,
-            formRef,
-            shouldNavigateRef,
-            isDraftRef,
-            hasModalBeenViewed,
-            setHasModalBeenViewed,
-            projectCreatorAddress,
-            setProjectCreatorAddress,
-            isOrganizationAccount,
-            setIsOrganizationAccount,
-          }}
-        />
+        {hasOnChainProject && isOnChainStep ? (
+          <Navigate to={`/project-pages/${projectId}/review`} replace />
+        ) : (
+          <Outlet
+            context={{
+              deliverTxResponse,
+              setDeliverTxResponse,
+              creditClassId,
+              setCreditClassId,
+              creditClassOnChainId,
+              setCreditClassOnChainId,
+              formRef,
+              shouldNavigateRef,
+              isDraftRef,
+              hasModalBeenViewed,
+              setHasModalBeenViewed,
+              projectCreatorAddress,
+              setProjectCreatorAddress,
+              isOrganizationAccount,
+              setIsOrganizationAccount,
+            }}
+          />
+        )}
       </div>
     </>
   );

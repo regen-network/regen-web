@@ -17,3 +17,25 @@ export const getProjectCreationPercentage = ({
 
   return percentage;
 };
+
+// Creation steps whose fields are stored on chain, or that choose the
+// on-chain project's admin or credit class
+const ON_CHAIN_STEPS = [
+  'account',
+  'choose-credit-class',
+  'basic-info',
+  'location',
+  'roles',
+  'metadata',
+];
+
+/** Whether the path is one of those creation steps (not the edit pages) */
+export const isOnChainCreationStep = ({
+  pathname,
+  projectId,
+}: {
+  pathname: string;
+  projectId?: string;
+}): boolean =>
+  !!projectId &&
+  ON_CHAIN_STEPS.some(step => pathname.endsWith(`/${projectId}/${step}`));

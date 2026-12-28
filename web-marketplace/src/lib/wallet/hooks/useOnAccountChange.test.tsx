@@ -95,7 +95,8 @@ const renderOnAccountChange = ({
   };
   // Addresses signed in with, in order
   const logins: string[] = [];
-  let releaseHeldLogin: (() => void) | undefined;
+  // Ends the held login: approved in the Keplr popup, or rejected
+  let releaseHeldLogin: ((approved: boolean) => void) | undefined;
 
   const update = (changes: Partial<typeof state>) => {
     Object.assign(state, changes);
@@ -109,9 +110,11 @@ const renderOnAccountChange = ({
       const wallet: Wallet = await mocks.getWallet();
       update({ wallet });
       if (doLogin) {
-        if (holdLogins) {
-          await new Promise<void>(resolve => (releaseHeldLogin = resolve));
-        }
+        const approved = holdLogins
+          ? await new Promise<boolean>(resolve => (releaseHeldLogin = resolve))
+          : true;
+        // Rejected: the login stops before signing out
+        if (!approved) return wallet;
         logins.push(wallet.address);
         update({ activeAccount: toAccount(wallet.address) });
       }
@@ -135,12 +138,13 @@ const renderOnAccountChange = ({
     }),
   );
 
-  const releaseLogin = async () => {
+  const releaseLogin = async (approved = true) => {
     await waitFor(() => expect(releaseHeldLogin).toBeDefined());
-    const release = releaseHeldLogin as () => void;
+    const release = releaseHeldLogin as (approved: boolean) => void;
     releaseHeldLogin = undefined;
-    await act(async () => release());
+    await act(async () => release(approved));
   };
+  const rejectLogin = () => releaseLogin(false);
 
   return {
     connectWallet,
@@ -149,6 +153,7 @@ const renderOnAccountChange = ({
     logins,
     update,
     releaseLogin,
+    rejectLogin,
     rerenderHook: () => act(() => rerender()),
   };
 };
@@ -279,6 +284,55 @@ describe('useOnAccountChange', () => {
 
     await waitFor(() => expect(state.activeAccount?.addr).toBe(ADDR_B));
     expect(logins).toEqual([ADDR_B]);
+  });
+
+  it('does not sign in again after switching back during a login', async () => {
+    const { connectWallet, logins, rejectLogin, setAccountChanging, state } =
+      renderOnAccountChange({
+        walletAddress: ADDR_A,
+        signedInAddress: ADDR_A,
+        holdLogins: true,
+      });
+
+    await switchKeplrTo(ADDR_B);
+    await waitFor(() => expect(state.wallet.address).toBe(ADDR_B));
+    await switchKeplrTo(ADDR_A);
+    // The account lookup for A fails
+    delete mocks.accountIds[ADDR_A];
+    await rejectLogin();
+
+    await waitFor(() =>
+      expect(setAccountChanging).toHaveBeenLastCalledWith(false),
+    );
+    expect(state.wallet.address).toBe(ADDR_A);
+    expect(state.activeAccount?.addr).toBe(ADDR_A);
+    expect(logins).toEqual([]);
+    expect(connectWallet).toHaveBeenCalledTimes(2);
+    expect(connectWallet).toHaveBeenLastCalledWith({
+      walletType: WalletType.Keplr,
+      doLogin: false,
+      doLogout: false,
+    });
+    expect(mocks.modal.open).toBe(false);
+  });
+
+  it('clears a queued switch when the wallet disconnects', async () => {
+    const { connectWallet, update, rejectLogin, setAccountChanging, state } =
+      renderOnAccountChange({
+        walletAddress: ADDR_A,
+        signedInAddress: ADDR_A,
+        holdLogins: true,
+      });
+
+    await switchKeplrTo(ADDR_B);
+    await waitFor(() => expect(state.wallet.address).toBe(ADDR_B));
+    await switchKeplrTo(ADDR_C);
+    update({ wallet: toWallet('') });
+    await rejectLogin();
+
+    expect(setAccountChanging).toHaveBeenLastCalledWith(false);
+    expect(mocks.modal.open).toBe(false);
+    expect(connectWallet).toHaveBeenCalledTimes(1);
   });
 
   it('reconnects without signing in when switching back', async () => {

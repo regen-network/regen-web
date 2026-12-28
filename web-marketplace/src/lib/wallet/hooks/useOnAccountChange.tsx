@@ -159,6 +159,21 @@ export const useOnAccountChange = ({
     setAccountSwitchModalAtom,
   ]);
 
+  // Wallet disconnected: drop the queued address and the switch UI. A switch
+  // that is still running doesn't reset them once it ends, as the queued
+  // address isn't the one it handled.
+  useEffect(() => {
+    if (wallet?.address) return;
+    queueWallet(undefined);
+    setAccountSwitchModalAtom(atom => void (atom.open = false));
+    setAccountChanging(false);
+  }, [
+    wallet?.address,
+    queueWallet,
+    setAccountSwitchModalAtom,
+    setAccountChanging,
+  ]);
+
   // Sign in with the queued address if it belongs to another account than
   // the signed-in one, otherwise only show it.
   useEffect(() => {
@@ -173,11 +188,15 @@ export const useOnAccountChange = ({
       return;
     }
 
-    // Compare accounts, not wallet addresses: another connection (such as
-    // useAutoConnect) may already show the queued address while the session
-    // still belongs to another account.
+    // Compare with the signed-in account, not with the wallet address: another
+    // connection (such as useAutoConnect) may already show the queued address
+    // while the session still belongs to another account. The address check
+    // comes first: the account lookup can fail.
     const newAccountId = accountByAddr?.accountByAddr?.id;
-    const doLogin = !!activeAccount && newAccountId !== activeAccount.id;
+    const doLogin =
+      !!activeAccount &&
+      newWallet.address !== activeAccount.addr &&
+      newAccountId !== activeAccount.id;
     if (doLogin && !token) return;
 
     const handled = newWallet;

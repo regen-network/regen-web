@@ -4898,6 +4898,10 @@ msgstr "Firma la transacción con Keplr Mobile Wallet"
 msgid "Sign this post"
 msgstr "Firma este post"
 
+#: src/lib/wallet/wallet.constants.ts:15
+msgid "Sign-in failed. Please try again."
+msgstr "No se pudo iniciar sesión. Inténtelo de nuevo."
+
 #: src/components/organisms/PostFlow/hooks/useGetSuccessModalContent.ts:87
 msgid "signature"
 msgstr "firma"
@@ -5512,6 +5516,10 @@ msgstr "tonelada"
 msgid "Too many attempts! <0>Resend email</0> to get a new code."
 msgstr "¡Demasiados intentos! <0>Vuelva a enviar el correo electrónico</0> para obtener un nuevo código."
 
+#: src/lib/wallet/wallet.constants.ts:14
+msgid "Too many sign-in attempts. Please wait a minute and try again."
+msgstr "Demasiados intentos de inicio de sesión. Espere un minuto e inténtelo de nuevo."
+
 #: src/components/atoms/WrappedStepCard.tsx:61
 #~ msgid "top faqs"
 #~ msgstr "Preguntas frecuentes principales"
@@ -5898,7 +5906,7 @@ msgstr "ver publicación"
 msgid "view project"
 msgstr "ver proyecto"
 
-#: src/components/organisms/DashboardNavigation/DashboardNavigation.Header.tsx:131
+#: src/components/organisms/DashboardNavigation/DashboardNavigation.Header.tsx:129
 msgid "View public profile"
 msgstr "Ver perfil público"
 

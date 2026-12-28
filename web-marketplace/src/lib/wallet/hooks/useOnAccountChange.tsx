@@ -1,17 +1,16 @@
-import { MutableRefObject, useEffect, useState } from 'react';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import {
   ApolloClient,
   NormalizedCacheObject,
   useApolloClient,
 } from '@apollo/client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAtom, useSetAtom } from 'jotai';
 
 import { AccountByIdQuery } from 'generated/graphql';
 import { UseStateSetter } from 'types/react/use-state';
 import { selectedLanguageAtom } from 'lib/atoms/languageSwitcher.atoms';
 import { accountSwitchModalAtom } from 'lib/atoms/modals.atoms';
-import { useRetryCsrfRequest } from 'lib/errors/hooks/useRetryCsrfRequest';
 import { getCsrfTokenQuery } from 'lib/queries/react-query/registry-server/getCsrfTokenQuery/getCsrfTokenQuery';
 import { getAccountByAddrQuery } from 'lib/queries/react-query/registry-server/graphql/getAccountByAddrQuery/getAccountByAddrQuery';
 
@@ -37,10 +36,17 @@ export const useOnAccountChange = ({
   keplrMobileWeb,
   walletConfigRef,
   activeAccount,
-  authenticatedAccountIds,
   setAccountChanging,
 }: Props): void => {
+  // Address the user switched to in Keplr, while signed in with another one.
   const [newWallet, setNewWallet] = useState<Wallet | undefined>();
+  // Set while a switch is being handled, so that it is handled only once even
+  // if the effect below runs again before it ends: each run would otherwise
+  // start another login (a nonce request and a Keplr popup).
+  const switchingRef = useRef(false);
+  // Same as switchingRef, as state: runs the effect again once a switch ends,
+  // in case the user switched to yet another address meanwhile.
+  const [switching, setSwitching] = useState(false);
   const [selectedLanguage] = useAtom(selectedLanguageAtom);
   const graphqlClient =
     useApolloClient() as ApolloClient<NormalizedCacheObject>;
@@ -53,52 +59,64 @@ export const useOnAccountChange = ({
     }),
   );
   const { data: token } = useQuery(getCsrfTokenQuery({}));
-  const reactQueryClient = useQueryClient();
-  const retryCsrfRequest = useRetryCsrfRequest();
   const setAccountSwitchModalAtom = useSetAtom(accountSwitchModalAtom);
 
-  // Set new wallet or directly connect it for Keplr mobile browser
+  // Follow the address selected in Keplr
   useEffect(() => {
     if (typeof window === 'undefined') {
       return;
     }
 
     const listener = async (): Promise<void> => {
-      if (wallet) {
-        // If using Keplr mobile browser, just connect to the new address automatically.
-        // This is because Keplr mobile browser or WalletConnect do not support signArbitrary (used in login).
-        // We are unable to listen on the event with WalletConnect so it's not checked here.
-        if (keplrMobileWeb) {
-          connectWallet({ walletType: WalletType.Keplr, doLogin: false });
-        } else {
-          setAccountChanging(true);
+      // No wallet connected: nothing to follow.
+      if (!wallet?.address) return;
 
-          const walletClient = await walletConfigRef.current?.getClient({
-            chainInfo,
-          });
-          const _newWallet = await getWallet({
-            walletClient,
-            walletConfig: walletConfigRef.current,
-          });
+      // If using Keplr mobile browser, just connect to the new address automatically.
+      // This is because Keplr mobile browser or WalletConnect do not support signArbitrary (used in login).
+      // We are unable to listen on the event with WalletConnect so it's not checked here.
+      if (keplrMobileWeb) {
+        connectWallet({ walletType: WalletType.Keplr, doLogin: false });
+        return;
+      }
 
-          if (activeAccount?.addr !== _newWallet?.address) {
-            setAccountSwitchModalAtom(
-              atom =>
-                void ((atom.open = true), (atom.prevAddr = wallet?.address)),
-            );
-            if (!!_newWallet) setNewWallet(_newWallet);
-          } else {
-            // The following is to handle the case where the user switches to another account,
-            // but then decide to switch back to the first account without logging in with the new one.
-            await connectWallet({
-              walletType: WalletType.Keplr,
-              doLogin: false,
-            });
-            setNewWallet(undefined);
-            setAccountSwitchModalAtom(atom => void (atom.open = false));
-            setAccountChanging(false);
-          }
+      const walletClient = await walletConfigRef.current?.getClient({
+        chainInfo,
+      });
+      const _newWallet = await getWallet({
+        walletClient,
+        walletConfig: walletConfigRef.current,
+      });
+      if (!_newWallet) return;
+
+      // Signed out: there is no marketplace account to switch, only show the
+      // new address. The user signs in with it when they choose to.
+      if (!activeAccount) {
+        if (_newWallet.address !== wallet.address) {
+          await connectWallet({ walletType: WalletType.Keplr, doLogin: false });
         }
+        return;
+      }
+
+      if (activeAccount.addr !== _newWallet.address) {
+        setAccountChanging(true);
+        setAccountSwitchModalAtom(
+          atom => void ((atom.open = true), (atom.prevAddr = wallet.address)),
+        );
+        // Keplr can send this event more than once for one switch: keep the
+        // same object for the same address, so the switch runs only once.
+        setNewWallet(current =>
+          current?.address === _newWallet.address ? current : _newWallet,
+        );
+      } else {
+        // The following is to handle the case where the user switches to another account,
+        // but then decide to switch back to the first account without logging in with the new one.
+        await connectWallet({
+          walletType: WalletType.Keplr,
+          doLogin: false,
+        });
+        setNewWallet(undefined);
+        setAccountSwitchModalAtom(atom => void (atom.open = false));
+        setAccountChanging(false);
       }
     };
 
@@ -113,51 +131,59 @@ export const useOnAccountChange = ({
     keplrMobileWeb,
     walletConfigRef,
     setAccountChanging,
-    activeAccount?.addr,
+    activeAccount,
     setAccountSwitchModalAtom,
   ]);
 
-  // Prompt the user to login to the new account if different from the current account
+  // Sign in with the new address if it belongs to another account
   useEffect(() => {
-    const onAccountChange = async (): Promise<void> => {
-      const newAccountId = accountByAddr?.accountByAddr?.id;
-      if (
-        !!wallet?.address &&
-        !!newWallet &&
-        !isFetching &&
-        newWallet.address !== wallet?.address
-      ) {
-        if (newAccountId !== activeAccount?.id && token) {
-          await connectWallet({
-            walletType: WalletType.Keplr,
-            doLogin: true,
-            doLogout: true,
-          });
-          setAccountSwitchModalAtom(atom => void (atom.open = false));
-        } else {
-          await connectWallet({
-            walletType: WalletType.Keplr,
-            doLogin: false,
-          });
-        }
+    if (
+      switching ||
+      switchingRef.current ||
+      !newWallet ||
+      isFetching ||
+      !wallet?.address ||
+      newWallet.address === wallet.address
+    ) {
+      return;
+    }
+
+    const newAccountId = accountByAddr?.accountByAddr?.id;
+    const doLogin = !!activeAccount && newAccountId !== activeAccount.id;
+    if (doLogin && !token) return;
+
+    switchingRef.current = true;
+    setSwitching(true);
+    const switchAccount = async (): Promise<void> => {
+      try {
+        await connectWallet({
+          walletType: WalletType.Keplr,
+          doLogin,
+          doLogout: doLogin,
+        });
+      } finally {
+        // Keep an address the user switched to while this one was handled
+        setNewWallet(current =>
+          current?.address === newWallet.address ? undefined : current,
+        );
+        setAccountSwitchModalAtom(atom => void (atom.open = false));
         setAccountChanging(false);
+        switchingRef.current = false;
+        setSwitching(false);
       }
     };
 
-    onAccountChange();
+    switchAccount();
   }, [
+    switching,
     connectWallet,
     isFetching,
     newWallet,
     setAccountChanging,
-    wallet,
-    walletConfigRef,
-    activeAccount?.id,
+    wallet?.address,
+    activeAccount,
     accountByAddr?.accountByAddr?.id,
     token,
-    authenticatedAccountIds,
-    reactQueryClient,
-    retryCsrfRequest,
     setAccountSwitchModalAtom,
   ]);
 };

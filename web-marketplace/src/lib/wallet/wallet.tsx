@@ -190,6 +190,7 @@ export const WalletProvider: React.FC<React.PropsWithChildren<unknown>> = ({
     keplrMobileWeb,
     walletConfigRef,
     activeAccount,
+    authLoading,
     setAccountChanging,
   });
 

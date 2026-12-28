@@ -1,4 +1,10 @@
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import {
+  MutableRefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   ApolloClient,
   NormalizedCacheObject,
@@ -26,6 +32,9 @@ type Props = {
   keplrMobileWeb: boolean;
   walletConfigRef: MutableRefObject<WalletConfig | undefined>;
   activeAccount?: AccountByIdQuery['accountById'];
+  // True while the signed-in accounts are being loaded or refreshed: until
+  // then, activeAccount doesn't say whether the user is signed in.
+  authLoading?: boolean;
   authenticatedAccountIds?: string[];
   setAccountChanging: UseStateSetter<boolean>;
 };
@@ -36,10 +45,14 @@ export const useOnAccountChange = ({
   keplrMobileWeb,
   walletConfigRef,
   activeAccount,
+  authLoading = false,
   setAccountChanging,
 }: Props): void => {
-  // Address the user switched to in Keplr, while signed in with another one.
+  // Address selected in Keplr that the effect below still has to handle: sign
+  // in with it if it belongs to another account than the signed-in one.
   const [newWallet, setNewWallet] = useState<Wallet | undefined>();
+  // Same as newWallet, readable when a switch ends.
+  const newWalletRef = useRef<Wallet | undefined>();
   // Set while a switch is being handled, so that it is handled only once even
   // if the effect below runs again before it ends: each run would otherwise
   // start another login (a nonce request and a Keplr popup).
@@ -60,6 +73,14 @@ export const useOnAccountChange = ({
   );
   const { data: token } = useQuery(getCsrfTokenQuery({}));
   const setAccountSwitchModalAtom = useSetAtom(accountSwitchModalAtom);
+
+  // Keplr can send its event more than once for one switch: keep the same
+  // object for the same address, so the switch runs only once.
+  const queueWallet = useCallback((queued: Wallet | undefined) => {
+    if (newWalletRef.current?.address === queued?.address) return;
+    newWalletRef.current = queued;
+    setNewWallet(queued);
+  }, []);
 
   // Follow the address selected in Keplr
   useEffect(() => {
@@ -88,6 +109,14 @@ export const useOnAccountChange = ({
       });
       if (!_newWallet) return;
 
+      // During a switch, the signed-in account is about to change (the login
+      // signs out first), and while accounts load it isn't known yet: let the
+      // effect below handle the address once both are settled.
+      if (switchingRef.current || authLoading) {
+        queueWallet(_newWallet);
+        return;
+      }
+
       // Signed out: there is no marketplace account to switch, only show the
       // new address. The user signs in with it when they choose to.
       if (!activeAccount) {
@@ -99,14 +128,7 @@ export const useOnAccountChange = ({
 
       if (activeAccount.addr !== _newWallet.address) {
         setAccountChanging(true);
-        setAccountSwitchModalAtom(
-          atom => void ((atom.open = true), (atom.prevAddr = wallet.address)),
-        );
-        // Keplr can send this event more than once for one switch: keep the
-        // same object for the same address, so the switch runs only once.
-        setNewWallet(current =>
-          current?.address === _newWallet.address ? current : _newWallet,
-        );
+        queueWallet(_newWallet);
       } else {
         // The following is to handle the case where the user switches to another account,
         // but then decide to switch back to the first account without logging in with the new one.
@@ -114,7 +136,7 @@ export const useOnAccountChange = ({
           walletType: WalletType.Keplr,
           doLogin: false,
         });
-        setNewWallet(undefined);
+        queueWallet(undefined);
         setAccountSwitchModalAtom(atom => void (atom.open = false));
         setAccountChanging(false);
       }
@@ -132,28 +154,43 @@ export const useOnAccountChange = ({
     walletConfigRef,
     setAccountChanging,
     activeAccount,
+    authLoading,
+    queueWallet,
     setAccountSwitchModalAtom,
   ]);
 
-  // Sign in with the new address if it belongs to another account
+  // Sign in with the queued address if it belongs to another account than
+  // the signed-in one, otherwise only show it.
   useEffect(() => {
     if (
       switching ||
       switchingRef.current ||
+      authLoading ||
       !newWallet ||
       isFetching ||
-      !wallet?.address ||
-      newWallet.address === wallet.address
+      !wallet?.address
     ) {
       return;
     }
 
+    // Compare accounts, not wallet addresses: another connection (such as
+    // useAutoConnect) may already show the queued address while the session
+    // still belongs to another account.
     const newAccountId = accountByAddr?.accountByAddr?.id;
     const doLogin = !!activeAccount && newAccountId !== activeAccount.id;
     if (doLogin && !token) return;
 
+    const handled = newWallet;
     switchingRef.current = true;
     setSwitching(true);
+    if (doLogin) {
+      setAccountChanging(true);
+      setAccountSwitchModalAtom(
+        atom =>
+          void ((atom.open = true),
+          (atom.prevAddr = activeAccount?.addr || wallet.address)),
+      );
+    }
     const switchAccount = async (): Promise<void> => {
       try {
         await connectWallet({
@@ -162,12 +199,13 @@ export const useOnAccountChange = ({
           doLogout: doLogin,
         });
       } finally {
-        // Keep an address the user switched to while this one was handled
-        setNewWallet(current =>
-          current?.address === newWallet.address ? undefined : current,
-        );
-        setAccountSwitchModalAtom(atom => void (atom.open = false));
-        setAccountChanging(false);
+        // An address selected meanwhile stays queued, and its switch starts
+        // once this one has ended.
+        if (newWalletRef.current?.address === handled.address) {
+          queueWallet(undefined);
+          setAccountSwitchModalAtom(atom => void (atom.open = false));
+          setAccountChanging(false);
+        }
         switchingRef.current = false;
         setSwitching(false);
       }
@@ -176,9 +214,11 @@ export const useOnAccountChange = ({
     switchAccount();
   }, [
     switching,
+    authLoading,
     connectWallet,
     isFetching,
     newWallet,
+    queueWallet,
     setAccountChanging,
     wallet?.address,
     activeAccount,

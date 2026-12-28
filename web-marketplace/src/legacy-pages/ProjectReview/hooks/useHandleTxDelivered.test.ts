@@ -1,8 +1,9 @@
 import { DeliverTxResponse } from '@cosmjs/stargate';
 import { renderHook } from '@testing-library/react';
+import { getDefaultStore } from 'jotai';
+import { unlinkedOnChainProjectsAtom } from 'legacy-pages/ProjectCreate/ProjectCreate.store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
 import { getAccountProjectsByIdQueryKey } from 'lib/queries/react-query/registry-server/graphql/getAccountProjectsByIdQuery/getAccountProjectsByIdQuery.utils';
 
@@ -10,6 +11,10 @@ import { useHandleTxDelivered } from './useHandleTxDelivered';
 
 const PROJECT_ID = 'project-1';
 const ON_CHAIN_ID = 'C01-002';
+
+// The on-chain project remembered after a failed link
+const savedOnChainProject = () =>
+  getDefaultStore().get(unlinkedOnChainProjectsAtom)[PROJECT_ID];
 
 const mocks = vi.hoisted(() => ({
   updateProject: vi.fn(),
@@ -65,6 +70,7 @@ const renderHandlers = () =>
 describe('useHandleTxDelivered', () => {
   beforeEach(() => {
     localStorage.clear();
+    getDefaultStore().set(unlinkedOnChainProjectsAtom, {});
     vi.clearAllMocks();
     mocks.updateProject.mockResolvedValue({});
   });
@@ -95,7 +101,7 @@ describe('useHandleTxDelivered', () => {
     expect(mocks.navigate).toHaveBeenCalledWith(
       `/project-pages/${PROJECT_ID}/finished`,
     );
-    expect(getUnlinkedOnChainProject(PROJECT_ID)).toBeUndefined();
+    expect(savedOnChainProject()).toBeUndefined();
   });
 
   it('remembers the on-chain project when the link fails, so publishing again only links and publishes', async () => {
@@ -105,14 +111,18 @@ describe('useHandleTxDelivered', () => {
       renderHandlers().handleTxDelivered({} as DeliverTxResponse),
     ).rejects.toThrow(/was created on chain, but it could not be linked/);
     expect(mocks.updateProject).not.toHaveBeenCalled();
-    expect(getUnlinkedOnChainProject(PROJECT_ID)).toBe(ON_CHAIN_ID);
+    expect(savedOnChainProject()).toBe(ON_CHAIN_ID);
+    // Kept in localStorage, so it survives a reload
+    expect(
+      JSON.parse(localStorage.getItem('unlinkedOnChainProjects') ?? '{}'),
+    ).toEqual({ [PROJECT_ID]: ON_CHAIN_ID });
 
     mocks.linkProjectOnChainId.mockResolvedValue(undefined);
     await renderHandlers().linkAndPublish(ON_CHAIN_ID);
 
     expect(mocks.updateProject).toHaveBeenCalledTimes(1);
     expect(mocks.navigate).toHaveBeenCalledTimes(1);
-    expect(getUnlinkedOnChainProject(PROJECT_ID)).toBeUndefined();
+    expect(savedOnChainProject()).toBeUndefined();
     // The dashboard and project lists show the published project
     expect(mocks.invalidateQueries).toHaveBeenCalledWith({
       queryKey: getAccountProjectsByIdQueryKey({ id: 'account-1' }),
@@ -129,6 +139,6 @@ describe('useHandleTxDelivered', () => {
     await expect(
       renderHandlers().handleTxDelivered({} as DeliverTxResponse),
     ).rejects.toThrow('offline');
-    expect(getUnlinkedOnChainProject(PROJECT_ID)).toBe(ON_CHAIN_ID);
+    expect(savedOnChainProject()).toBe(ON_CHAIN_ID);
   });
 });

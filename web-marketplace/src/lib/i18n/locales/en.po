@@ -796,7 +796,7 @@ msgid "basic info"
 msgstr ""
 
 #: src/legacy-pages/BasicInfo/BasicInfo.tsx:73
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:259
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:260
 msgid "Basic Info"
 msgstr ""
 
@@ -1288,7 +1288,7 @@ msgstr ""
 
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.legacy.tsx:236
 #: src/features/marketplace/CreateSellOrderFlow/CreateSellOrderFlow.tsx:246
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:442
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:443
 msgid "close"
 msgstr ""
 
@@ -1301,7 +1301,7 @@ msgstr ""
 msgid "Close menu"
 msgstr ""
 
-#: src/legacy-pages/ProjectCreate/ProjectCreate.tsx:205
+#: src/legacy-pages/ProjectCreate/ProjectCreate.tsx:209
 msgid "Close project creation"
 msgstr ""
 
@@ -1996,7 +1996,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:159
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:155
 #: src/legacy-pages/Description/Description.tsx:48
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:287
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:288
 msgid "Description"
 msgstr ""
 
@@ -2337,7 +2337,7 @@ msgstr ""
 msgid "Error fetching price"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:216
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:217
 msgid "Error getting ISO string for jurisdiction. Please edit your location."
 msgstr ""
 
@@ -2424,7 +2424,7 @@ msgid "Failed to resend passcode"
 msgstr ""
 
 #. placeholder {0}: txResult ? `: ${txResult}` : ''
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:179
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:180
 msgid "Failed to update project admin on-chain{0}"
 msgstr ""
 
@@ -2849,7 +2849,7 @@ msgstr ""
 msgid "join the community"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:284
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:285
 msgid "Jurisdiction"
 msgstr ""
 
@@ -2968,7 +2968,7 @@ msgid "listen to podcast"
 msgstr ""
 
 #: src/components/organisms/MediaForm/MediaForm.constants.ts:24
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:344
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:345
 msgid "Loading video player..."
 msgstr ""
 
@@ -2982,7 +2982,7 @@ msgstr ""
 
 #: src/components/organisms/EditFileForm/EditFileForm.tsx:138
 #: src/legacy-pages/ProjectLocation/ProjectLocation.tsx:44
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:277
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:278
 #: src/lib/constants/shared.constants.tsx:54
 msgid "Location"
 msgstr ""
@@ -3168,7 +3168,7 @@ msgid "media"
 msgstr ""
 
 #: src/legacy-pages/Media/Media.tsx:76
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:302
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:303
 msgid "Media"
 msgstr ""
 
@@ -3205,7 +3205,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreditClassForm.tsx:106
 #: src/components/organisms/CreditClassForms/CreditClassReview.tsx:40
 #: src/legacy-pages/ProjectMetadata/ProjectMetadata.tsx:72
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:381
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:382
 msgid "Metadata"
 msgstr ""
 
@@ -3269,7 +3269,7 @@ msgstr ""
 msgid "Missing required parameters"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:142
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:143
 msgid "Missing wallet address or signing client to update project admin"
 msgstr ""
 
@@ -3342,7 +3342,7 @@ msgstr ""
 #: src/components/organisms/MemberOnBoarding/MemberOnBoarding.PersonalProfile.tsx:119
 #: src/components/organisms/RolesForm/components/ProfileModal/ProfileModal.tsx:131
 #: src/legacy-pages/CreateOrganization/CreateOrganization.constants.ts:31
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:264
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:265
 msgid "Name"
 msgstr ""
 
@@ -3529,7 +3529,7 @@ msgid "old project admin"
 msgstr ""
 
 #. placeholder {0}: onChainProject.id
-#: src/hooks/projects/UseCreateOrUpdateProject.ts:145
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:152
 msgid "Only the admin of project {0} on chain can create its project page."
 msgstr ""
 
@@ -4108,7 +4108,7 @@ msgid "PROJECT"
 msgstr ""
 
 #. placeholder {0}: onChainProject.id
-#: src/hooks/projects/UseCreateOrUpdateProject.ts:148
+#: src/hooks/projects/UseCreateOrUpdateProject.ts:155
 msgid "Project {0} could not be linked to its project page. Please try again later or contact support."
 msgstr ""
 
@@ -4120,7 +4120,7 @@ msgstr ""
 msgid "Project {projectOnChainId} was created on chain, but it could not be linked to its project page. Please try again later or contact support."
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:251
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:252
 msgid "Project {unlinkedOnChainId} was already created on chain. Publish to finish. Its name, size, location, roles and metadata can be changed from its edit page once it is published."
 msgstr ""
 
@@ -4161,7 +4161,7 @@ msgid "project developer"
 msgstr ""
 
 #: src/components/organisms/RolesForm/RolesForm.tsx:218
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:370
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:371
 msgid "Project Developer"
 msgstr ""
 
@@ -4619,7 +4619,7 @@ msgstr ""
 #: src/components/organisms/CreditClassForms/CreateCreditClassForm.tsx:36
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:66
 #: src/features/ecocredit/CreateBatchBySteps/form-model.ts:67
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:246
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:247
 msgid "Review"
 msgstr ""
 
@@ -4640,7 +4640,7 @@ msgstr ""
 msgid "roles"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:364
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:365
 #: src/legacy-pages/Roles/Roles.tsx:90
 msgid "Roles"
 msgstr ""
@@ -4918,7 +4918,7 @@ msgstr ""
 msgid "Signing failed"
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/ProjectReview.tsx:267
+#: src/legacy-pages/ProjectReview/ProjectReview.tsx:268
 msgid "Size"
 msgstr ""
 
@@ -6241,7 +6241,7 @@ msgstr ""
 msgid "You do not have permission to manage sell orders."
 msgstr ""
 
-#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:153
+#: src/legacy-pages/ProjectReview/hooks/useHandleTxDelivered.tsx:154
 msgid "You do not have permission to update projects"
 msgstr ""
 

@@ -11,8 +11,9 @@ import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { Box, Card, CardMedia, useMediaQuery, useTheme } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useProjectSaveAndExit } from 'legacy-pages/ProjectCreate/hooks/useProjectSaveAndExit';
+import { unlinkedOnChainProjectsAtom } from 'legacy-pages/ProjectCreate/ProjectCreate.store';
 import { OMITTED_METADATA_KEYS } from 'legacy-pages/ProjectMetadata/ProjectMetadata.config';
 import { omit } from 'lodash';
 import { getAccountAssignment } from 'utils/rbam.utils';
@@ -37,7 +38,6 @@ import {
   SEE_MORE,
   TX_ERROR_MODAL_TITLE,
 } from 'lib/constants/shared.constants';
-import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
 import { getDaoByAddressWithAssignmentsQuery } from 'lib/queries/react-query/registry-server/graphql/getDaoByAddressWithAssignmentsQuery/getDaoByAddressWithAssignmentsQuery';
@@ -186,8 +186,9 @@ export const ProjectReview: React.FC<React.PropsWithChildren<unknown>> = () => {
   // The on-chain project was created by an earlier try, but linking or
   // publishing failed. The page has its on-chain ID if only publishing failed
   // (seen from any browser); this browser also remembers it if linking failed.
+  const unlinkedOnChainProjects = useAtomValue(unlinkedOnChainProjectsAtom);
   const unlinkedOnChainId =
-    projectId && (project?.onChainId || getUnlinkedOnChainProject(projectId));
+    projectId && (project?.onChainId || unlinkedOnChainProjects[projectId]);
   // Publishing again doesn't send a transaction, so the fields stored on chain
   // can't change until the project is published (then from its edit page).
   const editOnChainFields = (step: string) =>

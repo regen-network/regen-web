@@ -17,7 +17,7 @@ import { DeliverTxResponse } from '@cosmjs/stargate';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { useQuery } from '@tanstack/react-query';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { DRAFT_ID } from 'legacy-pages/Dashboard/MyProjects/MyProjects.constants';
 import { useRouter } from 'next/navigation';
 
@@ -25,14 +25,17 @@ import CloseIcon from 'web-components/src/components/icons/CloseIcon';
 
 import { selectedLanguageAtom } from 'lib/atoms/languageSwitcher.atoms';
 import { useAuth } from 'lib/auth/auth';
-import { getUnlinkedOnChainProject } from 'lib/db/api/pendingProjectLinks';
 import { getProjectByIdQuery } from 'lib/queries/react-query/registry-server/graphql/getProjectByIdQuery/getProjectByIdQuery';
 
 import { FormRef } from 'components/molecules/Form/Form';
 import { useDaoOrganizations } from 'hooks/useDaoOrganizations';
 import { useProjectOrgDao } from 'hooks/useProjectOrgDao';
 
-import { projectsDraftState, ProjectsDraftStatus } from './ProjectCreate.store';
+import {
+  projectsDraftState,
+  ProjectsDraftStatus,
+  unlinkedOnChainProjectsAtom,
+} from './ProjectCreate.store';
 import { isOnChainCreationStep } from './ProjectCreate.utils';
 
 type ContextType = {
@@ -141,11 +144,12 @@ export const ProjectCreate = (): JSX.Element => {
   const offChainProject = projectByOffChainIdRes?.data?.projectById;
   // Once the on-chain project exists, publishing again sends no transaction,
   // so the steps that change on-chain fields lead back to the review page.
+  const unlinkedOnChainProjects = useAtomValue(unlinkedOnChainProjectsAtom);
   const hasOnChainProject =
     !!offChainProject?.onChainId ||
     (!!projectId &&
       projectId !== DRAFT_ID &&
-      !!getUnlinkedOnChainProject(projectId));
+      !!unlinkedOnChainProjects[projectId]);
   const isOnChainStep = isOnChainCreationStep({
     pathname: location.pathname,
     projectId,

@@ -7,8 +7,13 @@ import {
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSetAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
+import {
+  unlinkedProjectPageKey,
+  unlinkedProjectPagesAtom,
+} from 'legacy-pages/ProjectCreate/ProjectCreate.store';
 import { useProjectEditContext } from 'legacy-pages/ProjectEdit';
+import { omit } from 'lodash';
 
 import {
   ProjectPatch,
@@ -17,11 +22,6 @@ import {
 } from 'generated/graphql';
 import { errorBannerTextAtom } from 'lib/atoms/error.atoms';
 import { useAuth } from 'lib/auth/auth';
-import {
-  clearUnlinkedProjectPage,
-  getUnlinkedProjectPage,
-  setUnlinkedProjectPage,
-} from 'lib/db/api/pendingProjectLinks';
 import {
   linkProjectOnChainId,
   LinkProjectOnChainIdError,
@@ -52,6 +52,9 @@ export const useCreateOrUpdateProject = () => {
   const [createProject] = useCreateProjectMutation();
   // The session account: the database only accepts it as the new project's admin
   const { activeAccountId } = useAuth();
+  const [unlinkedProjectPages, setUnlinkedProjectPages] = useAtom(
+    unlinkedProjectPagesAtom,
+  );
   const { data: classData } = useQuery(
     getCreditClassByOnChainIdQuery({
       client: graphqlClient,
@@ -94,10 +97,13 @@ export const useCreateOrUpdateProject = () => {
         // which checks that the user is the on-chain project admin. If an
         // earlier try created the project but couldn't link it, that project
         // is saved and linked instead of creating another one.
-        let projectId = activeAccountId
-          ? getUnlinkedProjectPage(activeAccountId, onChainProject.id)
+        const pageKey = activeAccountId
+          ? unlinkedProjectPageKey(activeAccountId, onChainProject.id)
           : undefined;
-        if (projectId && activeAccountId) {
+        let projectId: string | undefined = pageKey
+          ? unlinkedProjectPages[pageKey]
+          : undefined;
+        if (projectId && pageKey) {
           try {
             await updateProject({
               variables: { input: { id: projectId, projectPatch } },
@@ -107,7 +113,7 @@ export const useCreateOrUpdateProject = () => {
             // edit it. After any other error (e.g. offline), the next try
             // saves this page again rather than creating a second one.
             if (isPageGone(e))
-              clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
+              setUnlinkedProjectPages(pages => omit(pages, pageKey));
             throw e;
           }
         } else {
@@ -124,12 +130,13 @@ export const useCreateOrUpdateProject = () => {
             },
           });
           projectId = createRes?.data?.createProject?.project?.id;
-          if (projectId && activeAccountId)
-            setUnlinkedProjectPage(
-              activeAccountId,
-              onChainProject.id,
-              projectId,
-            );
+          if (projectId && pageKey) {
+            const createdId = projectId;
+            setUnlinkedProjectPages(pages => ({
+              ...pages,
+              [pageKey]: createdId,
+            }));
+          }
         }
         if (projectId) {
           try {
@@ -150,8 +157,7 @@ export const useCreateOrUpdateProject = () => {
             setErrorBannerText(error);
             throw new Error(error);
           }
-          if (activeAccountId)
-            clearUnlinkedProjectPage(activeAccountId, onChainProject.id);
+          if (pageKey) setUnlinkedProjectPages(pages => omit(pages, pageKey));
           await reactQueryClient.invalidateQueries({
             queryKey: getAccountProjectsByIdQueryKey({
               id: activeAccountId,
@@ -171,6 +177,8 @@ export const useCreateOrUpdateProject = () => {
       onChainProject,
       reactQueryClient,
       setErrorBannerText,
+      setUnlinkedProjectPages,
+      unlinkedProjectPages,
       updateProject,
     ],
   );

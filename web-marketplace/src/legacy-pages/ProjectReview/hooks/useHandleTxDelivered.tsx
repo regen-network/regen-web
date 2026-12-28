@@ -4,6 +4,9 @@ import { DeliverTxResponse } from '@cosmjs/stargate';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSetAtom } from 'jotai';
+import { unlinkedOnChainProjectsAtom } from 'legacy-pages/ProjectCreate/ProjectCreate.store';
+import { omit } from 'lodash';
 import {
   getAuthorizationId,
   updateProjectAdminAction,
@@ -13,10 +16,6 @@ import {
 import { Dao, useUpdateProjectByIdMutation } from 'generated/graphql';
 import { useLedger } from 'ledger';
 import { useAuth } from 'lib/auth/auth';
-import {
-  clearUnlinkedOnChainProject,
-  setUnlinkedOnChainProject,
-} from 'lib/db/api/pendingProjectLinks';
 import { linkProjectOnChainId } from 'lib/db/api/projects';
 import { ProjectMetadataLD } from 'lib/db/types/json-ld';
 import { PROJECTS_QUERY_KEY } from 'lib/queries/react-query/ecocredit/getProjectsQuery/getProjectsQuery.constants';
@@ -58,6 +57,7 @@ export const useHandleTxDelivered = ({
   const { signAndBroadcast } = useMsgClient();
   const reactQueryClient = useQueryClient();
   const { activeAccountId } = useAuth();
+  const setUnlinkedOnChainProjects = useSetAtom(unlinkedOnChainProjectsAtom);
 
   /**
    * Links the project to its on-chain project, then publishes it. Publishing
@@ -99,7 +99,7 @@ export const useHandleTxDelivered = ({
           },
         },
       });
-      clearUnlinkedOnChainProject(projectId);
+      setUnlinkedOnChainProjects(projects => omit(projects, projectId));
       // The project and the lists that show it, also after a retry
       await Promise.all([
         reactQueryClient.invalidateQueries({
@@ -119,6 +119,7 @@ export const useHandleTxDelivered = ({
       projectId,
       reactQueryClient,
       activeAccountId,
+      setUnlinkedOnChainProjects,
       updateProject,
       metadata,
       navigate,
@@ -185,7 +186,10 @@ export const useHandleTxDelivered = ({
         }
 
         // From here on, publishing again only links and publishes
-        setUnlinkedOnChainProject(projectId, projectOnChainId);
+        setUnlinkedOnChainProjects(projects => ({
+          ...projects,
+          [projectId]: projectOnChainId,
+        }));
         await linkAndPublish(projectOnChainId);
       }
     },
@@ -196,6 +200,7 @@ export const useHandleTxDelivered = ({
       projectAdminDaoAddress,
       organizationRole,
       linkAndPublish,
+      setUnlinkedOnChainProjects,
       _,
       signingCosmWasmClient,
       setDeliverTxResponse,

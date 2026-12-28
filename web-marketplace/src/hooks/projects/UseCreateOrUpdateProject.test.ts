@@ -1,13 +1,23 @@
 import { renderHook } from '@testing-library/react';
+import { getDefaultStore } from 'jotai';
+import {
+  unlinkedProjectPageKey,
+  unlinkedProjectPagesAtom,
+} from 'legacy-pages/ProjectCreate/ProjectCreate.store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getUnlinkedProjectPage } from 'lib/db/api/pendingProjectLinks';
 import { LinkProjectOnChainIdError } from 'lib/db/api/projects';
 
 import { useCreateOrUpdateProject } from './UseCreateOrUpdateProject';
 
 const ACCOUNT_ID = 'account-1';
 const ON_CHAIN_ID = 'C01-001';
+
+// The page remembered after a failed link (kept in localStorage)
+const savedPage = () =>
+  getDefaultStore().get(unlinkedProjectPagesAtom)[
+    unlinkedProjectPageKey(ACCOUNT_ID, ON_CHAIN_ID)
+  ];
 
 const mocks = vi.hoisted(() => ({
   createProject: vi.fn(),
@@ -73,6 +83,7 @@ const savePage = () =>
 describe('useCreateOrUpdateProject, for an on-chain project without a page', () => {
   beforeEach(() => {
     localStorage.clear();
+    getDefaultStore().set(unlinkedProjectPagesAtom, {});
     vi.clearAllMocks();
     mocks.createProject.mockResolvedValue({
       data: { createProject: { project: { id: 'project-1' } } },
@@ -96,7 +107,7 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
         onChainId: ON_CHAIN_ID,
       }),
     );
-    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBeUndefined();
+    expect(savedPage()).toBeUndefined();
   });
 
   it('saves and links the page it already created when the link failed before', async () => {
@@ -105,7 +116,7 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
     );
     await expect(savePage()).rejects.toThrow(/could not be linked/);
     expect(mocks.setErrorBannerText).toHaveBeenCalled();
-    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBe('project-1');
+    expect(savedPage()).toBe('project-1');
 
     mocks.linkProjectOnChainId.mockResolvedValue(undefined);
     await expect(savePage()).resolves.toBe('project-1');
@@ -117,7 +128,7 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
       },
     });
     expect(mocks.linkProjectOnChainId).toHaveBeenCalledTimes(2);
-    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBeUndefined();
+    expect(savedPage()).toBeUndefined();
   });
 
   it('tells a user who is not the on-chain admin', async () => {
@@ -134,7 +145,7 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
     await expect(savePage()).rejects.toThrow();
     mocks.updateProject.mockRejectedValueOnce(new Error('Failed to fetch'));
     await expect(savePage()).rejects.toThrow('Failed to fetch');
-    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBe('project-1');
+    expect(savedPage()).toBe('project-1');
 
     mocks.linkProjectOnChainId.mockResolvedValue(undefined);
     await expect(savePage()).resolves.toBe('project-1');
@@ -150,7 +161,7 @@ describe('useCreateOrUpdateProject, for an on-chain project without a page', () 
       new Error('No values were updated'),
     );
     await expect(savePage()).rejects.toThrow('No values were updated');
-    expect(getUnlinkedProjectPage(ACCOUNT_ID, ON_CHAIN_ID)).toBeUndefined();
+    expect(savedPage()).toBeUndefined();
 
     mocks.linkProjectOnChainId.mockResolvedValue(undefined);
     await expect(savePage()).resolves.toBe('project-1');

@@ -1,4 +1,5 @@
 import { OS, Wallet } from '@interchain-kit/core';
+import { msg } from '@lingui/core/macro';
 
 /* eslint-disable lingui/no-unlocalized-strings */
 export const AUTO_CONNECT_WALLET_KEY = 'auto_connect_wallet';
@@ -9,6 +10,9 @@ export const KEPLR_LOGIN_DESCRIPTION =
   'This is a transaction that allows Regen Network to authenticate you with our application.';
 export const KEPLR_CONNECT_WALLET_DESCRIPTION =
   'This is a transaction that allows Regen Network to connect a wallet address to your account.';
+
+export const LOGIN_RATE_LIMIT_ERROR = msg`Too many sign-in attempts. Please wait a minute and try again.`;
+export const LOGIN_NONCE_ERROR = msg`Sign-in failed. Please try again.`;
 
 export const walletConnectClientMeta = {
   name: 'Regen Marketplace',

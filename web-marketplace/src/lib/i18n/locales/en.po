@@ -4890,6 +4890,10 @@ msgstr ""
 msgid "Sign this post"
 msgstr ""
 
+#: src/lib/wallet/wallet.constants.ts:15
+msgid "Sign-in failed. Please try again."
+msgstr ""
+
 #: src/components/organisms/PostFlow/hooks/useGetSuccessModalContent.ts:87
 msgid "signature"
 msgstr ""
@@ -5504,6 +5508,10 @@ msgstr ""
 msgid "Too many attempts! <0>Resend email</0> to get a new code."
 msgstr ""
 
+#: src/lib/wallet/wallet.constants.ts:14
+msgid "Too many sign-in attempts. Please wait a minute and try again."
+msgstr ""
+
 #: src/components/atoms/WrappedStepCard.tsx:61
 #~ msgid "top faqs"
 #~ msgstr ""
@@ -5890,7 +5898,7 @@ msgstr ""
 msgid "view project"
 msgstr ""
 
-#: src/components/organisms/DashboardNavigation/DashboardNavigation.Header.tsx:131
+#: src/components/organisms/DashboardNavigation/DashboardNavigation.Header.tsx:129
 msgid "View public profile"
 msgstr ""
 

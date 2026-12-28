@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useLingui } from '@lingui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { postData } from 'utils/fetch/postData';
 
@@ -10,6 +11,8 @@ import { getCsrfTokenQuery } from 'lib/queries/react-query/registry-server/getCs
 import { getPaymentMethodsQueryKey } from 'lib/queries/react-query/registry-server/getPaymentMethodsQuery/getPaymentMethodsQuery.utils';
 import { AccountEvent, Track } from 'lib/tracker/types';
 import { LoginParams, SignArbitraryType } from 'lib/wallet/wallet';
+
+import { LOGIN_NONCE_ERROR, LOGIN_RATE_LIMIT_ERROR } from '../wallet.constants';
 
 type Params = {
   signArbitrary?: SignArbitraryType;
@@ -24,6 +27,7 @@ export const useLogin = ({
   logout,
   track,
 }: Params) => {
+  const { _ } = useLingui();
   const reactQueryClient = useQueryClient();
   const retryCsrfRequest = useRetryCsrfRequest();
 
@@ -52,6 +56,16 @@ export const useLogin = ({
               },
             },
           );
+          // Without a nonce the login can only fail: don't ask Keplr to sign.
+          if (!nonceRes.ok) {
+            throw new Error(
+              _(
+                nonceRes.status === 429
+                  ? LOGIN_RATE_LIMIT_ERROR
+                  : LOGIN_NONCE_ERROR,
+              ),
+            );
+          }
           const { nonce } = await nonceRes.json();
 
           // Step 3: Generate the signature for the login request
@@ -96,6 +110,7 @@ export const useLogin = ({
       }
     },
     [
+      _,
       signArbitrary,
       token,
       logout,

@@ -4130,7 +4130,7 @@ msgstr "El proyecto {projectOnChainId} se creó en la cadena de bloques, pero no
 
 #: src/legacy-pages/ProjectReview/ProjectReview.tsx:251
 msgid "Project {unlinkedOnChainId} was already created on chain. Publish to finish. Its name, size, location, roles and metadata can be changed from its edit page once it is published."
-msgstr ""
+msgstr "El proyecto {unlinkedOnChainId} ya se creó en la cadena de bloques. Publíquelo para terminar. Su nombre, tamaño, ubicación, roles y metadatos se pueden cambiar desde su página de edición una vez publicado."
 
 #: src/legacy-pages/CreditClassDetails/CreditClassDetails.AdditionalInfo.tsx:86
 msgid "project activities"

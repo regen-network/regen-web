@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.14.3](https://github.com/regen-network/regen-web/compare/v2.14.2...v2.14.3) (2026-12-28)
+
+### Bug Fixes
+
+- make publish retries safe once the project is on chain ([fd386dc](https://github.com/regen-network/regen-web/commit/fd386dcd56608942e5f9ed9d487c1a9f6408cf60))
+
 ## [2.14.2](https://github.com/regen-network/regen-web/compare/v2.14.1...v2.14.2) (2026-12-21)
 
 ### Bug Fixes

@@ -1,6 +1,6 @@
 {
   "name": "web-components",
-  "version": "2.14.2",
+  "version": "2.14.3",
   "private": true,
   "main": "build/index.js",
   "type": "module",

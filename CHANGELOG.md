@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.14.3](https://github.com/regen-network/regen-web/compare/v2.14.2...v2.14.3) (2026-12-28)
+
+### Bug Fixes
+
+- link projects to their on-chain ID through dedicated endpoint ([#2851](https://github.com/regen-network/regen-web/issues/2851)) ([49fa978](https://github.com/regen-network/regen-web/commit/49fa978dade1fcf6253fa0dde54b4d9b1f707892))
+- make publish retries safe once the project is on chain ([fd386dc](https://github.com/regen-network/regen-web/commit/fd386dcd56608942e5f9ed9d487c1a9f6408cf60))
+- open the public profile by account ID for email accounts ([#2847](https://github.com/regen-network/regen-web/issues/2847)) ([85b3a53](https://github.com/regen-network/regen-web/commit/85b3a530be31f3ef87dfb67d45df2d8898977bb7))
+- start at most one login when switching accounts in Keplr ([#2852](https://github.com/regen-network/regen-web/issues/2852)) ([848ec56](https://github.com/regen-network/regen-web/commit/848ec56fc46ce9b604927fd3564113f68fdc1250))
+- translate the review page note for projects already on chain ([4d826a1](https://github.com/regen-network/regen-web/commit/4d826a111fb9957963dcca91bcb08cab66cd1ed4))
+
 ## [2.14.2](https://github.com/regen-network/regen-web/compare/v2.14.1...v2.14.2) (2026-12-21)
 
 ### Bug Fixes
